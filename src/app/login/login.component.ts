@@ -85,8 +85,9 @@ export class LoginComponent implements OnInit {
         this.admins = x ?? [];
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.admins = [];
+        console.error('Error retrieving company admins:', err);
         this.cdr.detectChanges();
       }
     });
@@ -97,8 +98,9 @@ export class LoginComponent implements OnInit {
         this.retrievingManagers = false;
         this.cdr.detectChanges();
       },
-      error: () => {
+      error: (err) => {
         this.retrievingManagers = false;
+        console.error('Error retrieving managers:', err);
         this.cdr.detectChanges();
       }
     });

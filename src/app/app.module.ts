@@ -22,7 +22,7 @@ import { HttpErrorInterceptor } from './_helpers/http-error.interceptor';
 import { MapComponent } from "./address/map/map.component";
 import { EmployeeCountChartComponent } from "./board-manager/employee-count-chart/employee-count-chart.component";
 import { provideCharts, withDefaultRegisterables, BaseChartDirective } from 'ng2-charts';
-import { environment } from 'src/environments/environment.prod';
+import { environment } from 'src/environments/environment';
 
 
 @NgModule({

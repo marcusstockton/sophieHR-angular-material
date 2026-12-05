@@ -4,6 +4,7 @@ import { CompanyDetailComponent } from './company-detail.component';
 import { RouterModule } from '@angular/router';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
+import { MaterialModule } from '../../material/material.module';
 
 describe('CompanyDetailComponent', () => {
   let component: CompanyDetailComponent;
@@ -18,7 +19,7 @@ describe('CompanyDetailComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [CompanyDetailComponent],
-      imports: [RouterModule.forRoot([])],
+      imports: [MaterialModule, RouterModule.forRoot([])],
       providers: [
         { provide: CompaniesClient, useValue: mockCompaniesClient },
         {

@@ -1,28 +1,275 @@
-.company-list {
-    // height: 90%;
-    padding: 10px;
+:host {
+  display: block;
+  min-width: 0;
+  color: #1d2939;
+  background: #f6f8fb;
+}
+
+.company-page {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 32px 0 48px;
+  box-sizing: border-box;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #667085;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: #182230;
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.page-subtitle {
+  margin: 8px 0 0;
+  color: #667085;
+  font-size: 0.95rem;
+}
+
+.create-button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+}
+
+.create-button mat-icon {
+  margin-right: 4px;
+}
+
+.directory-card {
+  overflow: hidden;
+  border: 1px solid #e5eaf0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(16 24 40 / 5%);
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 24px 12px;
+}
+
+.table-toolbar h2 {
+  margin: 0;
+  color: #182230;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.table-toolbar p {
+  margin: 5px 0 0;
+  color: #667085;
+  font-size: 0.85rem;
+}
+
+.search-field {
+  width: min(100%, 350px);
+  margin-bottom: -1.25em;
+}
+
+.search-field mat-icon {
+  margin-right: 8px;
+  color: #667085;
+}
+
+.table-wrapper {
+  position: relative;
+  overflow-x: auto;
 }
 
 table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+th.mat-mdc-header-cell {
+  height: 48px;
+  border-top: 1px solid #edf0f4;
+  border-bottom: 1px solid #edf0f4;
+  background: #f8fafc;
+  color: #667085;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+td.mat-mdc-cell {
+  height: 66px;
+  border-bottom: 1px solid #f0f2f5;
+  color: #475467;
+  font-size: 0.9rem;
+}
+
+.company-row {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.company-row:hover {
+  background: #f8faff;
+}
+
+.company-row:focus-visible {
+  outline: 2px solid #315eb8;
+  outline-offset: -2px;
+}
+
+.company-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+}
+
+.company-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #e7edf5;
+  border-radius: 11px;
+  background: #f3f6fb;
+  color: #475467;
+}
+
+.company-name {
+  color: #182230;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.company-name:hover {
+  color: #315eb8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.postcode-badge {
+  display: inline-flex;
+  padding: 5px 9px;
+  border: 1px solid #e6ebf2;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #344054;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.muted-value {
+  color: #98a2b3;
+}
+
+.coordinate-cell {
+  color: #667085 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-row td {
+  height: 220px;
+  border-bottom: 0;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #667085;
+  text-align: center;
+}
+
+.empty-state mat-icon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 4px;
+  color: #98a2b3;
+  font-size: 34px;
+}
+
+.empty-state strong {
+  color: #344054;
+  font-size: 0.95rem;
+}
+
+.empty-state span {
+  font-size: 0.85rem;
+}
+
+.loading-overlay {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: grid;
+  min-height: 250px;
+  place-items: center;
+  background: rgb(255 255 255 / 78%);
+}
+
+mat-paginator {
+  border-top: 1px solid #edf0f4;
+  background: #fff;
+}
+
+@media (max-width: 700px) {
+  .company-page {
+    width: min(100% - 32px, 600px);
+    padding-top: 24px;
+  }
+
+  .page-heading {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .create-button {
+    align-self: flex-start;
+  }
+
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 18px 12px;
+  }
+
+  .search-field {
     width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    // min-width: 500px;
+  }
 }
 
-th.mat-header-cell {
-    text-align: left;
-    // max-width: 300px;
-}
+@media (max-width: 420px) {
+  .company-page {
+    width: calc(100% - 24px);
+  }
 
-#filter {
-    font-size: 14px;
+  .create-button {
     width: 100%;
-}
-
-#loader {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: white;
+  }
 }

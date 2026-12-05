@@ -15,6 +15,16 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private companyMap?: L.Map;
   private companyMarker?: L.Marker;
   private viewInitialized = false;
+  private readonly markerIcon = L.icon({
+    iconRetinaUrl: 'assets/marker-icon-2x.png',
+    iconUrl: 'assets/marker-icon.png',
+    shadowUrl: 'assets/marker-shadow.png',
+    iconSize: [25, 41],
+    iconAnchor: [12, 41],
+    popupAnchor: [1, -34],
+    tooltipAnchor: [16, -28],
+    shadowSize: [41, 41]
+  });
 
   public options: any;
 
@@ -30,7 +40,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
       attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(this.companyMap);
 
-    this.companyMarker = marker([this.lat, this.lng]).addTo(this.companyMap);
+    this.companyMarker = marker([this.lat, this.lng], { icon: this.markerIcon }).addTo(this.companyMap);
 
     // Force a layout recalculation when the map is created while its container may
     // be hidden or still being laid out (addressing the blank-on-reload issue).
@@ -70,7 +80,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
         if (this.companyMarker) {
           this.companyMarker.setLatLng([this.lat, this.lng]);
         } else {
-          this.companyMarker = marker([this.lat, this.lng]).addTo(this.companyMap);
+          this.companyMarker = marker([this.lat, this.lng], { icon: this.markerIcon }).addTo(this.companyMap);
         }
         setTimeout(() => this.companyMap?.invalidateSize(), 0);
       } catch { /* ignore transient update errors */ }

@@ -1,85 +1,141 @@
-<div id="company-form-page">
-
-  @if (editing && companyDetails) {
-  <div>
-    <h2>
-      Editing Company {{companyDetails.name}}
-    </h2>
-  </div>
-  } @else {
-  <h2>Creating Company</h2>
-  }
-
-  @if (companyForm.get('address.lat')?.value != null && companyForm.get('address.lat')?.value !== 0 &&
-  companyForm.get('address.lon')?.value != null && companyForm.get('address.lon')?.value !== 0) {
-  <div class="column">
-    <app-map [lat]="companyForm.get('address.lat')?.value" [lng]="companyForm.get('address.lon')?.value"></app-map>
-  </div>
-  }
-
-  <div>
-    @if (companyDetails && companyDetails.logo) {
-    <img [src]="'data:image/jpg;base64,'+ companyDetails!.logo" alt="company logo" id="company-logo" />
-    }
-    <button mat-mini-fab color="primary" aria-label="Company Logo Add/Edit" (click)="openLogoDialog()">
-      @if (!editing) {
-      <mat-icon matTooltip="Add company logo">add</mat-icon>
-      }
-      @if (editing) {
-      <mat-icon matTooltip="Change company logo">create</mat-icon>
-      }
-    </button>
-  </div>
-
-
-  <form (ngSubmit)="submitCompany()" id="companyForm">
-    <ng-container [formGroup]="this.companyForm">
-      <mat-form-field>
-        <mat-label>Company Name</mat-label>
-        <input matInput formControlName="name" required placeholder="Enter company name" />
-      </mat-form-field>
-      <ng-container formGroupName="address">
-        <mat-form-field>
-          <mat-label>Line 1</mat-label>
-          <input matInput formControlName="line1" required placeholder="Line 1" />
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Line 2</mat-label>
-          <input matInput formControlName="line2" placeholder="Line 2" />
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Line 3</mat-label>
-          <input matInput formControlName="line3" placeholder="Line 3" />
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Line 4</mat-label>
-          <input matInput formControlName="line4" placeholder="Line 4" />
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Post code</mat-label>
-          <input matInput formControlName="postcode" required [matAutocomplete]="auto" placeholder="Postcode" />
-          <mat-autocomplete #auto="matAutocomplete">
-            @for (option of filteredOptions | async; track option) {
-            <mat-option (onSelectionChange)="getPostcodeInfo(option)" [value]="option">
-              {{option}}
-            </mat-option>
-            }
-          </mat-autocomplete>
-
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>County</mat-label>
-          <input matInput formControlName="county" required placeholder="County" />
-        </mat-form-field>
-      </ng-container>
-    </ng-container>
-    <div class="button-row" fxLayout="row" fxLayoutAlign="space-between center">
-      <button mat-raised-button color="info" type="button" (click)="goBack()">Back</button>
-      <button mat-raised-button color="primary" type="submit"
-        [disabled]="!companyForm.valid || !companyForm.dirty">Submit</button>
+<main class="company-form-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Organization</p>
+      <h1>{{ editing ? 'Edit company' : 'Create company' }}</h1>
+      <p class="page-subtitle">
+        {{ editing ? 'Update your company profile and registered address.' : 'Add a company profile and registered address.' }}
+      </p>
     </div>
+  </header>
 
-  </form>
+  <div class="form-layout">
+    <form class="form-card" [formGroup]="companyForm" (ngSubmit)="submitCompany()" id="companyForm">
+      <section class="form-section">
+        <div class="section-heading">
+          <span class="heading-icon"><mat-icon aria-hidden="true">business</mat-icon></span>
+          <div>
+            <h2>Company information</h2>
+            <p>Enter the organization name and address details.</p>
+          </div>
+        </div>
 
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Company name</mat-label>
+          <input matInput formControlName="name" required placeholder="Enter company name" />
+        </mat-form-field>
 
-</div>
+        <div class="section-heading address-heading">
+          <span class="heading-icon"><mat-icon aria-hidden="true">location_on</mat-icon></span>
+          <div>
+            <h2>Registered address</h2>
+            <p>Use a postcode to look up and select a suggested address.</p>
+          </div>
+        </div>
+
+        <ng-container formGroupName="address">
+          <div class="address-fields">
+            <mat-form-field appearance="outline">
+              <mat-label>Address line 1</mat-label>
+              <input matInput formControlName="line1" required placeholder="Building and street" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Address line 2</mat-label>
+              <input matInput formControlName="line2" placeholder="Apartment, suite, etc. (optional)" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Address line 3</mat-label>
+              <input matInput formControlName="line3" placeholder="Optional" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Address line 4</mat-label>
+              <input matInput formControlName="line4" placeholder="Optional" />
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Postcode</mat-label>
+              <input matInput formControlName="postcode" required [matAutocomplete]="auto"
+                placeholder="Start typing a postcode" />
+              <mat-autocomplete #auto="matAutocomplete">
+                @for (option of filteredOptions | async; track option) {
+                <mat-option (onSelectionChange)="getPostcodeInfo(option)" [value]="option">
+                  {{ option }}
+                </mat-option>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>County</mat-label>
+              <input matInput formControlName="county" required placeholder="County" />
+            </mat-form-field>
+          </div>
+        </ng-container>
+      </section>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+          Back
+        </button>
+        <button mat-flat-button color="primary" type="submit"
+          [disabled]="!companyForm.valid || !companyForm.dirty">
+          <mat-icon>check</mat-icon>
+          {{ editing ? 'Save changes' : 'Create company' }}
+        </button>
+      </div>
+    </form>
+
+    <aside class="side-column" aria-label="Company branding and location">
+      <section class="side-card logo-card">
+        <div class="section-heading">
+          <span class="heading-icon"><mat-icon aria-hidden="true">image</mat-icon></span>
+          <div>
+            <h2>Company logo</h2>
+            <p>Add visual identity to the company profile.</p>
+          </div>
+        </div>
+
+        <div class="logo-preview">
+          @if (companyDetails?.logo) {
+          <img [src]="'data:image/jpg;base64,' + companyDetails!.logo"
+            [alt]="(companyDetails?.name || 'Company') + ' logo'" />
+          } @else {
+          <mat-icon aria-hidden="true">business</mat-icon>
+          }
+        </div>
+
+        <button mat-stroked-button type="button" class="logo-action" (click)="openLogoDialog()">
+          <mat-icon>{{ editing ? 'edit' : 'add' }}</mat-icon>
+          {{ editing ? 'Change logo' : 'Add logo' }}
+        </button>
+      </section>
+
+      <section class="side-card map-card">
+        <div class="section-heading">
+          <span class="heading-icon"><mat-icon aria-hidden="true">map</mat-icon></span>
+          <div>
+            <h2>Address preview</h2>
+            <p>Location appears after postcode lookup.</p>
+          </div>
+        </div>
+
+        <div class="map-frame">
+          @if (companyForm.get('address.lat')?.value != null && companyForm.get('address.lon')?.value != null) {
+          <app-map [lat]="companyForm.get('address.lat')?.value" [lng]="companyForm.get('address.lon')?.value">
+          </app-map>
+          } @else {
+          <div class="map-empty">
+            <mat-icon aria-hidden="true">location_searching</mat-icon>
+            <p>No location selected</p>
+            <span>Choose a postcode suggestion to show the map.</span>
+          </div>
+          }
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>

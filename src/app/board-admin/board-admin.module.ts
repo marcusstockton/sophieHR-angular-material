@@ -6,6 +6,7 @@ import { BoardAdminComponent } from './board-admin.component';
 import { MaterialModule } from '../material/material.module';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CompanyModule } from '../company/company.module';
+import { BaseChartDirective } from 'ng2-charts';
 
 
 @NgModule({
@@ -17,6 +18,7 @@ import { CompanyModule } from '../company/company.module';
     MaterialModule,
     FormsModule,
     ReactiveFormsModule,
+    BaseChartDirective,
     CompanyModule,
     BoardAdminRoutingModule
   ]

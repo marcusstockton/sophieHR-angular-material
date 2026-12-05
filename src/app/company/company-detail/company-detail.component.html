@@ -1,26 +1,100 @@
 @if (company) {
-<div class="company-detail">
-  <div class="item1">
+<main class="company-page">
+  <header class="page-heading">
     <div>
-      <!-- <img src="data:image/png;base64,{{company?.address?.mapImage}}" alt="{{company?.name}}" id="mapImage" /> -->
-      @if(company.address?.lat && company.address?.lon) {
-      <app-map [lat]="company.address?.lat" [lng]="company.address?.lon"></app-map>
-      }@else {
-      <p>Map data not available</p>
+      <p class="eyebrow">Organization</p>
+      <h1>Company profile</h1>
+    </div>
+    <nav class="page-actions" aria-label="Company actions">
+      <button mat-stroked-button type="button" (click)="back()">
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+      <button mat-flat-button color="primary" type="button" [routerLink]="['./edit']">
+        <mat-icon>edit</mat-icon>
+        Edit company
+      </button>
+    </nav>
+  </header>
+
+  <section class="company-hero" aria-label="Company summary">
+    <div class="company-logo">
+      @if (company.logo) {
+      <img [src]="'data:image/png;base64,' + company.logo" [alt]="company.name || 'Company logo'" />
+      } @else {
+      <mat-icon aria-hidden="true">business</mat-icon>
       }
     </div>
-  </div>
-  <div class="item2">Menu</div>
-  <div class="item3">Main</div>
-  <div class="item4">Right</div>
-  <div class="item6"><img src="data:image/png;base64,{{company.logo}}" alt="placeholder" id="logo" /></div>
-  <div class="item5">
-    <footer>
-      <div class="footer-buttons">
-        <button mat-raised-button (click)="back()"> Back</button>
-        <button mat-raised-button color="accent" [routerLink]="['./edit']"> Edit</button>
+
+    <div class="company-heading">
+      <p class="eyebrow">Company</p>
+      <h2>{{ company.name || 'Company details' }}</h2>
+      <p class="company-subtitle">Organization details and location</p>
+    </div>
+
+    <div class="employee-summary">
+      <span class="summary-icon"><mat-icon aria-hidden="true">groups</mat-icon></span>
+      <span class="summary-label">Employees</span>
+      <strong>{{ company.employeeCount ?? '—' }}</strong>
+    </div>
+  </section>
+
+  <section class="company-content" aria-label="Company information">
+    <article class="info-card address-card">
+      <div class="card-heading">
+        <span class="heading-icon"><mat-icon aria-hidden="true">location_on</mat-icon></span>
+        <div>
+          <h2>Registered address</h2>
+          <p>Company contact location</p>
+        </div>
       </div>
-    </footer>
-  </div>
-</div>
+
+      <div class="address-details">
+        @if (company.address?.line1) { <p>{{ company.address?.line1 }}</p> }
+        @if (company.address?.line2) { <p>{{ company.address?.line2 }}</p> }
+        @if (company.address?.line3) { <p>{{ company.address?.line3 }}</p> }
+        @if (company.address?.line4) { <p>{{ company.address?.line4 }}</p> }
+        @if (company.address?.county) { <p>{{ company.address?.county }}</p> }
+        @if (company.address?.postcode) { <p class="postcode">{{ company.address?.postcode }}</p> }
+        @if (!company.address?.line1 && !company.address?.line2 && !company.address?.line3 &&
+        !company.address?.line4 && !company.address?.county && !company.address?.postcode) {
+        <p class="empty-address">No address details have been added.</p>
+        }
+      </div>
+
+      <div class="profile-dates">
+        <div>
+          <span>Created</span>
+          <strong>{{ company.createdDate ? (company.createdDate | date: 'mediumDate') : '—' }}</strong>
+        </div>
+        <div>
+          <span>Last updated</span>
+          <strong>{{ company.updatedDate ? (company.updatedDate | date: 'mediumDate') : '—' }}</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="info-card map-card">
+      <div class="card-heading">
+        <span class="heading-icon"><mat-icon aria-hidden="true">map</mat-icon></span>
+        <div>
+          <h2>Location</h2>
+          <p>Map view of the registered address</p>
+        </div>
+      </div>
+
+      <div class="map-frame">
+        @if (company.address?.lat != null && company.address?.lon != null) {
+        <app-map [lat]="company.address?.lat" [lng]="company.address?.lon"></app-map>
+        } @else {
+        <div class="map-empty">
+          <mat-icon aria-hidden="true">location_off</mat-icon>
+          <p>Map location unavailable</p>
+          <span>Add address coordinates to display this location.</span>
+        </div>
+        }
+      </div>
+    </article>
+  </section>
+</main>
 }

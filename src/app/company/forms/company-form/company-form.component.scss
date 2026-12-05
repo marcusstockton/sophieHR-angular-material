@@ -1,35 +1,274 @@
-#company-form-page {
-    display: grid;
+:host {
+  display: block;
+  min-width: 0;
+  color: #1d2939;
+  background: #f6f8fb;
+}
+
+.company-form-page {
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 32px 0 48px;
+  box-sizing: border-box;
+}
+
+.page-heading {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: #667085;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: #182230;
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.page-subtitle {
+  margin: 8px 0 0;
+  color: #667085;
+  font-size: 0.95rem;
+}
+
+.form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.8fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.form-card,
+.side-card {
+  min-width: 0;
+  border: 1px solid #e5eaf0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(16 24 40 / 4%);
+}
+
+.form-card {
+  padding: 26px;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.heading-icon {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f0f4fa;
+  color: #475467;
+}
+
+.section-heading h2 {
+  margin: 0;
+  color: #182230;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.section-heading p {
+  margin: 4px 0 0;
+  color: #667085;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.address-heading {
+  margin: 22px 0 20px;
+  padding-top: 22px;
+  border-top: 1px solid #edf0f4;
+}
+
+.address-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.address-fields mat-form-field {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
+}
+
+.form-actions button,
+.logo-action {
+  min-height: 42px;
+  border-radius: 10px;
+}
+
+.form-actions mat-icon,
+.logo-action mat-icon {
+  margin-right: 4px;
+}
+
+.side-column {
+  display: grid;
+  gap: 20px;
+}
+
+.side-card {
+  padding: 22px;
+}
+
+.logo-card .section-heading,
+.map-card .section-heading {
+  margin-bottom: 18px;
+}
+
+.logo-preview {
+  display: grid;
+  min-height: 150px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed #d0d5dd;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #98a2b3;
+}
+
+.logo-preview img {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: 150px;
+  padding: 14px;
+  box-sizing: border-box;
+  object-fit: contain;
+}
+
+.logo-preview mat-icon {
+  width: 42px;
+  height: 42px;
+  font-size: 42px;
+}
+
+.logo-action {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.map-frame {
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid #e5eaf0;
+  border-radius: 12px;
+  background: #f4f6f8;
+}
+
+.map-frame app-map {
+  display: block;
+  width: 100%;
+  height: 240px;
+}
+
+.map-empty {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  color: #667085;
+  text-align: center;
+}
+
+.map-empty mat-icon {
+  width: 32px;
+  height: 32px;
+  color: #98a2b3;
+  font-size: 32px;
+}
+
+.map-empty p {
+  margin: 12px 0 5px;
+  color: #344054;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.map-empty span {
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-column {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .company-form-page {
+    width: min(100% - 32px, 600px);
+    padding-top: 24px;
+  }
+
+  .form-card,
+  .side-card {
+    padding: 20px;
+  }
+
+  .address-fields,
+  .side-column {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .company-form-page {
+    width: calc(100% - 24px);
+  }
+
+  .form-card,
+  .side-card {
     padding: 16px;
-    max-width: 100%;
-    box-sizing: border-box;
-}
+  }
 
+  .form-actions {
+    flex-direction: column-reverse;
+  }
 
-#companyForm {
-    display: grid;
-    max-width: 50%;
-    padding: 16px;
-    box-sizing: border-box;
-}
-
-.button-row {
-    display: table-cell;
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: 0;
-}
-
-#company-map {
-    height: 200px;
-}
-
-#company-map>img,
-#company-logo {
-    max-width: 100%;
-    /* Prevents images from exceeding their container's width */
-    height: auto;
-    /* Maintains aspect ratio */
-    display: block;
-    /* Removes inline spacing issues */
+  .form-actions button {
+    width: 100%;
+  }
 }

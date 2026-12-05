@@ -1,30 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
-import { provideRouter } from '@angular/router';
-import { CompaniesClient, DepartmentsClient, EmployeesClient } from '../client';
+import { RouterModule } from '@angular/router';
+import { CompaniesClient, CompanyDetailDto } from '../client';
 
 import { BoardAdminComponent } from './board-admin.component';
 import { MaterialModule } from '../material/material.module';
+import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { of } from 'rxjs';
 
 describe('BoardAdminComponent', () => {
   let component: BoardAdminComponent;
   let fixture: ComponentFixture<BoardAdminComponent>;
+  let mockCompaniesClient: jasmine.SpyObj<CompaniesClient>;
 
   beforeEach(async () => {
-    const mockCompaniesClient = jasmine.createSpyObj('CompaniesClient', ['getCompany'])
-    const mockEmployeesClient = jasmine.createSpyObj('EmployeesClient', ['getEmployeesForCompanyId'])
-    const mockDepartmentsClient = jasmine.createSpyObj('DepartmentsClient', ['getDepartmentsByCompanyId'])
+    mockCompaniesClient = jasmine.createSpyObj('CompaniesClient', ['getCompanies', 'getCompany']);
+    mockCompaniesClient.getCompanies.and.returnValue(of(null as any));
 
     await TestBed.configureTestingModule({
-      imports: [MaterialModule],
+      imports: [MaterialModule, BaseChartDirective, RouterModule.forRoot([])],
       declarations: [BoardAdminComponent],
       providers: [
-        provideRouter([]),
-        { provide: CompaniesClient, useValue: mockCompaniesClient },
-        { provide: EmployeesClient, useValue: mockEmployeesClient },
-        { provide: EmployeesClient, useValue: mockEmployeesClient },
-        { provide: DepartmentsClient, useValue: mockDepartmentsClient },
-        { provide: MatDialog, useValue: {} },
+        provideCharts(withDefaultRegisterables()),
+        { provide: CompaniesClient, useValue: mockCompaniesClient }
       ]
     })
       .compileComponents();
@@ -38,5 +35,25 @@ describe('BoardAdminComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should render a visible empty state when no companies exist', () => {
+    expect(fixture.nativeElement.textContent).toContain('No companies found');
+  });
+
+  it('should render company data after the requests complete', () => {
+    mockCompaniesClient.getCompanies.and.returnValue(of([{ id: 'company-1', name: 'Example Company' }]));
+    mockCompaniesClient.getCompany.and.returnValue(of({
+      id: 'company-1',
+      name: 'Example Company',
+      employeeCount: 3
+    } as CompanyDetailDto));
+
+    component.loadDashboard();
+    fixture.detectChanges();
+
+    expect(component.isLoading).toBeFalse();
+    expect(fixture.nativeElement.textContent).toContain('Example Company');
+    expect(fixture.nativeElement.textContent).not.toContain('Loading platform data');
   });
 });

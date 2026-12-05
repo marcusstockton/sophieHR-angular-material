@@ -1,64 +1,105 @@
-<div class="company-list">
-  <h1>Companies</h1>
-  <div class="mat-elevation-z8">
-
-    <mat-form-field appearance="outline" id="filter" [floatLabel]="'auto'" [hideRequiredMarker]="true">
-      <mat-label>Filter</mat-label>
-      <input matInput (keyup)="applyFilter($event)" placeholder="Search columns" #input>
-    </mat-form-field>
-
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Name </th>
-        <td mat-cell *matCellDef="let element"> {{element.name}} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="createdDate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Created </th>
-        <td mat-cell *matCellDef="let element"> {{element.createdDate | date : 'medium'}} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="updatedDate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Updated </th>
-        <td mat-cell *matCellDef="let element"> {{element.updatedDate | date : 'medium'}} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="postcode">
-        <th mat-header-cell *matHeaderCellDef> Postcode </th>
-        <td mat-cell *matCellDef="let element"> {{element.address.postcode}} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="lat">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Latitude </th>
-        <td mat-cell *matCellDef="let element"> {{element.address.lat}} </td>
-      </ng-container>
-
-      <ng-container matColumnDef="lon">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header> Longitude </th>
-        <td mat-cell *matCellDef="let element"> {{element.address.lon}} </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="companyDetails(row)"></tr>
-
-    </table>
-    <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons aria-label="Select page of customers">
-    </mat-paginator>
-
-    @if (isLoading) {
-    <div class="loader">
-      <mat-progress-spinner color="primary" mode="indeterminate">
-      </mat-progress-spinner>
+<main class="company-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Organization</p>
+      <h1>Companies</h1>
+      <p class="page-subtitle">View and manage your company profiles.</p>
     </div>
-    }
-  </div>
-
-
-
-  <div>
-    <button mat-raised-button color="primary" [routerLink]="['../create']">
+    <button mat-flat-button color="primary" class="create-button" [routerLink]="['../create']">
       <mat-icon>add</mat-icon>
-      <span> Create</span>
+      Add company
     </button>
-  </div>
-</div>
+  </header>
+
+  <section class="directory-card" aria-label="Company directory">
+    <div class="table-toolbar">
+      <div>
+        <h2>Company directory</h2>
+        <p>{{ dataSource.filteredData.length }} companies</p>
+      </div>
+
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search companies</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Name, postcode or location" #input />
+      </mat-form-field>
+    </div>
+
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Company</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="company-cell">
+              <span class="company-icon"><mat-icon aria-hidden="true">business</mat-icon></span>
+              <a class="company-name" [routerLink]="['/company', element.id]" (click)="$event.stopPropagation()">
+                {{ element.name || 'Unnamed company' }}
+              </a>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Created</th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.createdDate ? (element.createdDate | date: 'mediumDate') : '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="updatedDate">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Last updated</th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.updatedDate ? (element.updatedDate | date: 'mediumDate') : '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="postcode">
+          <th mat-header-cell *matHeaderCellDef>Postcode</th>
+          <td mat-cell *matCellDef="let element">
+            @if (element.address?.postcode) {
+            <span class="postcode-badge">{{ element.address.postcode }}</span>
+            } @else {
+            <span class="muted-value">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="lat">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Latitude</th>
+          <td mat-cell *matCellDef="let element" class="coordinate-cell">
+            {{ element.address?.lat != null ? (element.address.lat | number: '1.4-4') : '—' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="lon">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Longitude</th>
+          <td mat-cell *matCellDef="let element" class="coordinate-cell">
+            {{ element.address?.lon != null ? (element.address.lon | number: '1.4-4') : '—' }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="company-row"
+          (click)="companyDetails(row)"></tr>
+        <tr class="empty-row" *matNoDataRow>
+          <td colspan="6">
+            <div class="empty-state">
+              <mat-icon aria-hidden="true">domain_disabled</mat-icon>
+              <strong>No companies found</strong>
+              <span>Try a different search or add a company profile.</span>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      @if (isLoading) {
+      <div class="loading-overlay" role="status" aria-label="Loading companies">
+        <mat-progress-spinner color="primary" mode="indeterminate" diameter="40"></mat-progress-spinner>
+      </div>
+      }
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[10, 20, 30]" showFirstLastButtons
+      aria-label="Select page of companies"></mat-paginator>
+  </section>
+</main>
