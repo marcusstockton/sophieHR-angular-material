@@ -31,7 +31,7 @@ export class BoardUserComponent implements OnInit, OnDestroy {
     private sanitizer: DomSanitizer,
     private _snackBar: MatSnackBar,
     readonly dialog: MatDialog,
-    private router: Router,
+    public router: Router,
     private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
@@ -105,7 +105,7 @@ export class BoardUserComponent implements OnInit, OnDestroy {
       var months = enddateMoment.diff(startdateMoment, 'months') - (years * 12);
 
       //to calculate the days, first get the previous month and then subtract it
-      startdateMoment.add(years, 'years').add(months, 'months');
+      startdateMoment = startdateMoment.add(years, 'years').add(months, 'months');
       var days = enddateMoment.diff(startdateMoment, 'days')
 
       return {

@@ -1,280 +1,340 @@
-<div class="user-form">
-  @if (!loading) {
-  <div>
-    @if (!editing) {
-    <div class="row">
-      <!-- TODO: Remove before this goes anywhere other than a dev env lol -->
-      <button mat-raised-button color="primary" (click)="generateRandomUserData()">Generate Some Random
-        User</button>
+<main class="employee-form-page">
+  @if (loading) {
+  <section class="form-state" role="status">
+    <mat-progress-spinner color="primary" mode="indeterminate" diameter="40"></mat-progress-spinner>
+    <h2>{{ editing ? 'Loading employee details' : 'Preparing employee form' }}</h2>
+    <p>This should only take a moment.</p>
+  </section>
+  } @else {
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">People management</p>
+      <h1>{{ editing ? 'Edit employee' : 'Add employee' }}</h1>
+      <p class="page-subtitle">
+        {{ editing ? 'Review and update this employee’s information.' : 'Add a new employee to your organisation.' }}
+      </p>
     </div>
+    @if (!editing) {
+    <button mat-stroked-button type="button" class="sample-button" (click)="generateRandomUserData()">
+      <mat-icon aria-hidden="true">auto_awesome</mat-icon>
+      Fill sample details
+    </button>
     }
-    <form [formGroup]="userForm" (ngSubmit)="submit(userForm)">
-      <div class="row">
-        <div class="column" style="padding: 15px;">
-          <div>
-            <label for="avatar">Avatar: </label>
-            <input id="avatar" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp"
-              (change)="onFileChange($event)">
-          </div>
-          @if (imageSrc) {
-          <span>
-            <img [src]="imageSrc" class="avatar" alt="Avatar">
+  </header>
+
+  <form [formGroup]="userForm" (ngSubmit)="submit(userForm)" class="employee-form" novalidate>
+    <section class="form-section">
+      <div class="section-heading">
+        <div>
+          <h2>Personal information</h2>
+          <p>Identity and basic employee details.</p>
+        </div>
+      </div>
+
+      <div class="profile-layout">
+        <div class="avatar-panel">
+          <span class="avatar-preview">
+            @if (imageSrc) {
+            <img [src]="imageSrc" alt="Employee profile photo" />
+            } @else {
+            <mat-icon aria-hidden="true">person</mat-icon>
+            }
           </span>
-          }
+          <label for="avatar" class="avatar-label">Profile photo</label>
+          <span class="field-help">PNG, JPG or WebP</span>
+          <input id="avatar" type="file" class="avatar-input" accept=".jpg,.jpeg,.png,.webp"
+            aria-describedby="avatar-hint" (change)="onFileChange($event)">
+          <span id="avatar-hint" class="field-help">A photo is required for a new employee.</span>
         </div>
-        <div class="column">
-          <div class="row">
-            <div class="column">
-              <mat-form-field class="FiftyPercentInput">
-                <mat-label>Company</mat-label>
-                <mat-select formControlName="companyId" (selectionChange)="companyChange()">
-                  @for (company of companies; track company) {
-                  <mat-option [value]="company?.key">
-                    {{company.value}}
-                  </mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            </div>
-          </div>
-          <div class="row">
-            <mat-form-field class="column">
-              <mat-label>Username</mat-label>
-              <span matPrefix>
-                <mat-icon>account_box</mat-icon>
-              </span>
-              <input matInput placeholder="UserName" formControlName="userName" #nameInput [readonly]="editing">
-              <mat-hint>Your username</mat-hint>
-              <mat-error>Username is required</mat-error>
-            </mat-form-field>
-          </div>
-          <div class="row">
-            <mat-form-field class="column">
-              <input type="text" placeholder="Job Title" formControlName="jobTitle" matInput [matAutocomplete]="auto">
-              <mat-hint>Job title</mat-hint>
-              @if (gettingTitles) {
-              <mat-spinner matSuffix diameter="16" style="display: inline-flex"></mat-spinner>
+
+        <div class="field-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>First name</mat-label>
+            <input matInput formControlName="firstName" autocomplete="given-name">
+            @if (userFormControl['firstName'].hasError('required')) {
+            <mat-error>Enter a first name.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Middle name</mat-label>
+            <input matInput formControlName="middleName" autocomplete="additional-name">
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Last name</mat-label>
+            <input matInput formControlName="lastName" autocomplete="family-name">
+            @if (userFormControl['lastName'].hasError('required')) {
+            <mat-error>Enter a last name.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Title</mat-label>
+            <mat-select formControlName="title">
+              @for (title of titles; track title) {
+              <mat-option [value]="title">{{ title }}</mat-option>
               }
-              <mat-autocomplete #auto="matAutocomplete">
-                @for (option of filteredOptions | async; track option) {
-                <mat-option [value]="option">
-                  {{option}}
-                </mat-option>
-                }
-              </mat-autocomplete>
-              <mat-error>Job title is required</mat-error>
-            </mat-form-field>
-          </div>
-          <div class="row">
-            <mat-form-field class="column">
-              <mat-label>Title</mat-label>
-              <mat-select formControlName="title" (selectionChange)="updateTitle($event)">
-                @for (title of titles; track title) {
-                <mat-option [value]="title">
-                  {{title}}
-                </mat-option>
-                }
-              </mat-select>
-              <mat-error>Title is required</mat-error>
-            </mat-form-field>
-            <mat-form-field class="column">
-              <mat-label>Gender</mat-label>
-              <mat-select formControlName="gender">
-                <mat-option>None</mat-option>
-                <mat-option value="Male">Male</mat-option>
-                <mat-option value="Female">Female</mat-option>
-                <mat-option value="Other">Other</mat-option>
-              </mat-select>
-              <mat-error>Gender is required</mat-error>
-            </mat-form-field>
-            <mat-form-field class="column">
-              <mat-label>Leave Allowance</mat-label>
-              <input matInput placeholder="Leave Allowance" formControlName="holidayAllowance" #leaveInput>
-              <mat-hint>Leave Allowance in days</mat-hint>
-              <mat-error>Leave Allowance is required</mat-error>
-            </mat-form-field>
-          </div>
-          <div class="row">
-            <mat-form-field class="column">
-              <mat-label>Passport Number</mat-label>
-              <input matInput placeholder="Passport Number" formControlName="passportNumber" #passportNumberInput>
-              <mat-hint>Passport Number</mat-hint>
-              @if (userFormControl['passportNumber'].errors?.['pattern']) {
-              <mat-error>Invalid
-                format</mat-error>
-              }
-            </mat-form-field>
-            <mat-form-field class="column">
-              <mat-label>National Insurance Number</mat-label>
-              <input matInput placeholder="National Insurance Number" onkeyup="this.value = this.value.toUpperCase();"
-                formControlName="nationalInsuranceNumber" #nationalInsuranceNumberInput>
-              <mat-hint>National Insurance Number</mat-hint>
-              @if (userFormControl['nationalInsuranceNumber'].errors?.['pattern']) {
-              <mat-error>Invalid
-                format</mat-error>
-              }
-            </mat-form-field>
-          </div>
+            </mat-select>
+            @if (userFormControl['title'].hasError('required')) {
+            <mat-error>Select a title.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Gender</mat-label>
+            <mat-select formControlName="gender">
+              <mat-option value="Male">Male</mat-option>
+              <mat-option value="Female">Female</mat-option>
+              <mat-option value="Other">Other</mat-option>
+            </mat-select>
+            @if (userFormControl['gender'].hasError('required')) {
+            <mat-error>Select a gender.</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Username</mat-label>
+            <input matInput formControlName="userName" autocomplete="username" [readonly]="editing">
+            <mat-hint>{{ editing ? 'Username cannot be changed here.' : 'Used to sign in.' }}</mat-hint>
+            @if (userFormControl['userName'].hasError('required')) {
+            <mat-error>Enter a username.</mat-error>
+            }
+          </mat-form-field>
         </div>
       </div>
-      <div class="row">
-        <mat-form-field class="column">
-          <mat-label>First Name</mat-label>
-          <input matInput placeholder="First Name" formControlName="firstName" #firstNameInput>
-          <mat-hint>First Name</mat-hint>
-          <mat-error>First Name is required</mat-error>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Middle Name</mat-label>
-          <input matInput placeholder="Middle Name" formControlName="middleName" #middleNameInput>
-          <mat-hint>Middle Name</mat-hint>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Last Name</mat-label>
-          <input matInput placeholder="Surname" formControlName="lastName" #lastNameInput>
-          <mat-hint>Last Name</mat-hint>
-          <mat-error>Last Name is required</mat-error>
-        </mat-form-field>
+    </section>
+
+    <section class="form-section">
+      <div class="section-heading">
+        <div>
+          <h2>Employment</h2>
+          <p>Company, role and employment details.</p>
+        </div>
       </div>
-      <div class="row">
-        <mat-form-field class="column">
-          <mat-label>Personal Email</mat-label>
-          <input matInput placeholder="Personal Email" formControlName="personalEmailAddress"
-            #personalEmailAddressInput>
-          <mat-hint>Personal Email</mat-hint>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Work Email</mat-label>
-          <input matInput placeholder="Work Email" formControlName="workEmailAddress" #workEmailAddressInput>
-          <mat-hint>Work Email</mat-hint>
-          <mat-error>Work Email is required</mat-error>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Personal Mobile Number</mat-label>
-          <input matInput placeholder="Personal Mobile Number" formControlName="personalMobileNumber"
-            #personalMobileNumberInput>
-          <mat-hint>Personal Mobile Number</mat-hint>
-        </mat-form-field>
-      </div>
-      <div class="row">
-        <mat-form-field class="column">
-          <mat-label>Work Phone Number</mat-label>
-          <input matInput placeholder="Work Phone Number" formControlName="workPhoneNumber" #workPhoneNumberInput>
-          <mat-hint>Work Phone Number</mat-hint>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Work Mobile Number</mat-label>
-          <input matInput placeholder="Work Mobile Number" formControlName="workMobileNumber" #workMobileNumberInput>
-          <mat-hint>Work Mobile Number</mat-hint>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Phone Number</mat-label>
-          <input matInput placeholder="Phone Number" formControlName="phoneNumber" #phoneNumberInput>
-          <mat-hint>Phone Number</mat-hint>
-        </mat-form-field>
-      </div>
-      <div class="row">
-        <mat-form-field class="column">
-          <mat-label>DoB</mat-label>
-          <input matInput [matDatepicker]="dobpicker" formControlName="dateOfBirth" placeholder="dateOfBirth">
-          <mat-hint>DD/MM/YYYY</mat-hint>
-          <mat-datepicker-toggle matSuffix [for]="dobpicker"></mat-datepicker-toggle>
-          <mat-datepicker #dobpicker></mat-datepicker>
-          <mat-error>Date of Birth is required</mat-error>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Start Of Employment</mat-label>
-          <input matInput [matDatepicker]="soepicker" formControlName="startOfEmployment" placeholder="start of employ">
-          <mat-hint>DD/MM/YYYY</mat-hint>
-          <mat-datepicker-toggle matSuffix [for]="soepicker"></mat-datepicker-toggle>
-          <mat-datepicker #soepicker></mat-datepicker>
-          <mat-error>Start Of Employment is required</mat-error>
-        </mat-form-field>
-      </div>
-      <div formGroupName="address" class="row">
-        <mat-form-field class="column">
-          <mat-label>Line 1</mat-label>
-          <input matInput placeholder="Line 1" formControlName="line1" #line1Input>
-          <mat-hint>Address Line 1</mat-hint>
-          <mat-error>Address Line 1 is required</mat-error>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Line 2</mat-label>
-          <input matInput placeholder="Line 2" formControlName="line2" #line2Input>
-          <mat-hint>Address Line 2</mat-hint>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Line 3</mat-label>
-          <input matInput placeholder="Line 3" formControlName="line3" #line3nput>
-          <mat-hint>Address Line 3</mat-hint>
-        </mat-form-field>
-      </div>
-      <div formGroupName="address" class="row">
-        <mat-form-field class="column">
-          <mat-label>Line 4</mat-label>
-          <input matInput placeholder="Line 4" formControlName="line4" #line4Input>
-          <mat-hint>Address Line 4</mat-hint>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>Post Code</mat-label>
-          <input matInput placeholder="Post Code" formControlName="postcode" #postcodeInput>
-          <mat-hint>Address Post Code</mat-hint>
-          @if (addressControls['postcode'].errors?.['pattern']) {
-          <mat-error>Invalid format</mat-error>
-          }
-          <mat-error>Address Post Code is required</mat-error>
-        </mat-form-field>
-        <mat-form-field class="column">
-          <mat-label>County</mat-label>
-          <input matInput placeholder="County" formControlName="county" #countyInput>
-          <mat-hint>Address County</mat-hint>
-          <mat-error>Address County is required</mat-error>
-        </mat-form-field>
-      </div>
-      <div class="row">
-        <mat-form-field class="column">
-          <mat-label>Manager</mat-label>
-          <mat-select formControlName="managerId">
-            @for (manager of managers; track manager) {
-            <mat-option [value]="manager.id">
-              {{manager.firstName}} {{manager.lastName}}
-            </mat-option>
+      <div class="field-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Company</mat-label>
+          <mat-select formControlName="companyId" (selectionChange)="companyChange($event.value)">
+            @for (company of companies; track company.key) {
+            <mat-option [value]="company.key">{{ company.value }}</mat-option>
             }
           </mat-select>
+          @if (userFormControl['companyId'].hasError('required')) {
+          <mat-error>Select a company.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Job title</mat-label>
+          <input matInput formControlName="jobTitle" [matAutocomplete]="jobTitleAutocomplete">
+          @if (gettingTitles) {
+          <mat-spinner matSuffix diameter="18"></mat-spinner>
+          }
+          <mat-autocomplete #jobTitleAutocomplete="matAutocomplete">
+            @for (option of filteredOptions | async; track option) {
+            <mat-option [value]="option">{{ option }}</mat-option>
+            }
+          </mat-autocomplete>
+          @if (userFormControl['jobTitle'].hasError('required')) {
+          <mat-error>Enter a job title.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Start date</mat-label>
+          <input matInput [matDatepicker]="startDatePicker" formControlName="startOfEmployment">
+          <mat-datepicker-toggle matSuffix [for]="startDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #startDatePicker></mat-datepicker>
+          <mat-hint>DD/MM/YYYY</mat-hint>
+          @if (userFormControl['startOfEmployment'].hasError('required')) {
+          <mat-error>Select a start date.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Holiday allowance</mat-label>
+          <input matInput type="number" min="0" max="60" formControlName="holidayAllowance">
+          <span matTextSuffix>days</span>
+          @if (userFormControl['holidayAllowance'].hasError('required')) {
+          <mat-error>Enter the annual allowance.</mat-error>
+          } @else if (userFormControl['holidayAllowance'].hasError('min') || userFormControl['holidayAllowance'].hasError('max')) {
+          <mat-error>Enter a value between 0 and 60 days.</mat-error>
+          }
         </mat-form-field>
         @if (departments) {
-        <mat-form-field class="column">
+        <mat-form-field appearance="outline">
           <mat-label>Department</mat-label>
-          <mat-select formControlName="departmentId">
-            @for (dept of departments; track $index) {
-            <mat-option [value]="dept.id">
-              {{dept.name}}
-            </mat-option>
+          <mat-select formControlName="departmentId" (selectionChange)="departmentChange($event.value)">
+            @for (dept of departments; track dept.id) {
+            <mat-option [value]="dept.id">{{ dept.name }}</mat-option>
+            }
+          </mat-select>
+          @if (departments.length === 0) {
+          <mat-hint>No departments are set up for this company.</mat-hint>
+          }
+          @if (userFormControl['departmentId'].hasError('required')) {
+          <mat-error>Select a department.</mat-error>
+          }
+        </mat-form-field>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>Department manager</mat-label>
+          <mat-select formControlName="managerId">
+            @for (manager of managersForSelectedDepartment; track manager.id) {
+            <mat-option [value]="manager.id">{{ manager.firstName }} {{ manager.lastName }}</mat-option>
+            }
+          </mat-select>
+          @if (!userFormControl['departmentId'].value) {
+          <mat-hint>Select a department to assign its manager.</mat-hint>
+          } @else if (managersForSelectedDepartment.length === 0) {
+          <mat-hint>No managers are assigned to this department.</mat-hint>
+          }
+          @if (userFormControl['managerId'].hasError('required')) {
+          <mat-error>Select a manager.</mat-error>
+          }
+        </mat-form-field>
+        @if (!editing) {
+        <mat-form-field appearance="outline">
+          <mat-label>Employee type</mat-label>
+          <mat-select [(value)]="employeeType">
+            @for (type of employeeTypes; track type) {
+            <mat-option [value]="type">{{ type }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
         }
       </div>
-      <div class="row">
-        <mat-form-field class="column">
-          <mat-label>Employee Type</mat-label>
-          <mat-select [(value)]="employeeType">
-            @for (type of employeeTypes; track type) {
-            <mat-option [value]="type">
-              {{type}}
-            </mat-option>
-            }
-          </mat-select>
+    </section>
+
+    <section class="form-section">
+      <div class="section-heading">
+        <div>
+          <h2>Contact information</h2>
+          <p>Work and personal contact details.</p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Work email</mat-label>
+          <input matInput type="email" formControlName="workEmailAddress" autocomplete="work email">
+          @if (userFormControl['workEmailAddress'].hasError('required')) {
+          <mat-error>Enter a work email address.</mat-error>
+          } @else if (userFormControl['workEmailAddress'].hasError('email')) {
+          <mat-error>Enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Personal email</mat-label>
+          <input matInput type="email" formControlName="personalEmailAddress" autocomplete="email">
+          @if (userFormControl['personalEmailAddress'].hasError('email')) {
+          <mat-error>Enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Work phone</mat-label>
+          <input matInput type="tel" formControlName="workPhoneNumber" autocomplete="work tel">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Work mobile</mat-label>
+          <input matInput type="tel" formControlName="workMobileNumber" autocomplete="work tel">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Personal mobile</mat-label>
+          <input matInput type="tel" formControlName="personalMobileNumber" autocomplete="tel">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Other phone</mat-label>
+          <input matInput type="tel" formControlName="phoneNumber" autocomplete="tel">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Date of birth</mat-label>
+          <input matInput [matDatepicker]="dobPicker" formControlName="dateOfBirth">
+          <mat-datepicker-toggle matSuffix [for]="dobPicker"></mat-datepicker-toggle>
+          <mat-datepicker #dobPicker></mat-datepicker>
+          <mat-hint>DD/MM/YYYY</mat-hint>
+          @if (userFormControl['dateOfBirth'].hasError('required')) {
+          <mat-error>Select a date of birth.</mat-error>
+          }
         </mat-form-field>
       </div>
-      <div class="row">
-        <button type="submit" mat-raised-button color="primary" [disabled]="!userForm.valid">Save</button>
-        <button type="button" mat-raised-button routerLink="..">Back</button>
-      </div>
-      <!-- <div *ngFor="let err in userForm?.errors">{{err}}</div> -->
-      <!-- <pre class="row">{{userForm?.value|json}}</pre> -->
-    </form>
-  </div>
-  }
+    </section>
 
-</div>
+    <section class="form-section">
+      <div class="section-heading">
+        <div>
+          <h2>Address</h2>
+          <p>Employee’s home address.</p>
+        </div>
+      </div>
+      <div formGroupName="address" class="field-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Address line 1</mat-label>
+          <input matInput formControlName="line1" autocomplete="address-line1">
+          @if (addressControls['line1'].hasError('required')) {
+          <mat-error>Enter the first address line.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Address line 2</mat-label>
+          <input matInput formControlName="line2" autocomplete="address-line2">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Address line 3</mat-label>
+          <input matInput formControlName="line3">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Address line 4</mat-label>
+          <input matInput formControlName="line4">
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Postcode</mat-label>
+          <input matInput formControlName="postcode" autocomplete="postal-code">
+          @if (addressControls['postcode'].hasError('required')) {
+          <mat-error>Enter a postcode.</mat-error>
+          }
+          @if (addressControls['postcode'].hasError('pattern')) {
+          <mat-error>Enter a valid postcode.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>County</mat-label>
+          <input matInput formControlName="county" autocomplete="address-level1">
+          @if (addressControls['county'].hasError('required')) {
+          <mat-error>Enter a county.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="section-heading">
+        <div>
+          <h2>Identification</h2>
+          <p>Optional identity information.</p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Passport number</mat-label>
+          <input matInput formControlName="passportNumber">
+          @if (userFormControl['passportNumber'].hasError('pattern')) {
+          <mat-error>Check the passport number format.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>National Insurance number</mat-label>
+          <input matInput formControlName="nationalInsuranceNumber" (input)="uppercaseNationalInsurance($event)">
+          @if (userFormControl['nationalInsuranceNumber'].hasError('pattern')) {
+          <mat-error>Enter a valid National Insurance number.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </section>
+
+    <footer class="form-actions">
+      <button type="button" mat-button routerLink="..">Cancel</button>
+      <button type="submit" mat-flat-button color="primary" [disabled]="!userForm.valid || saving">
+        @if (saving) {
+        <mat-spinner diameter="18"></mat-spinner>
+        } @else {
+        <mat-icon aria-hidden="true">save</mat-icon>
+        }
+        {{ saving ? 'Saving…' : (editing ? 'Save changes' : 'Add employee') }}
+      </button>
+    </footer>
+  </form>
+  }
+</main>

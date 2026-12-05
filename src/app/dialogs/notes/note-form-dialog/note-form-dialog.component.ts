@@ -97,7 +97,7 @@ export class NoteFormDialogComponent implements OnInit {
   deleteNote(id: string) {
     this.notesClient.deleteNotes(id).subscribe({
       next: result => {
-        this._snackBar.open("Note created", "OK", { duration: 5000, panelClass: ["success-snackbar"] });
+        this._snackBar.open("Note deleted", "OK", { duration: 5000, panelClass: ["success-snackbar"] });
         this.dialogRef.close({ data: "deleted" });
       }, error: err => {
         this._snackBar.open(err, "Ok", { duration: 5000, panelClass: ["error-snackbar"] });

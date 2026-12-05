@@ -22,13 +22,13 @@ export class LeaveRequestFormComponent implements OnInit {
   leaveTypes: { [key: string]: string; };
 
   public form: FormGroup = this.fb.group({
-    leaveType: [LeaveType, [Validators.required]],
+    leaveType: [null, [Validators.required]],
     employeeId: [null, [Validators.required]],
     approvedById: [null],
-    startDate: [Date, [Validators.required]],
-    endDate: [Date, [Validators.required]],
-    hours: [Number, null],
-    normalHoursPerDay: [Number, null],
+    startDate: [null, [Validators.required]],
+    endDate: [null, [Validators.required]],
+    hours: [null],
+    normalHoursPerDay: [null],
     approved: [null],
     comments: [null]
   });
@@ -87,6 +87,7 @@ export class LeaveRequestFormComponent implements OnInit {
     if (!this.form.valid) {
       return this.form.errors;
     }
+    this.submitted = true;
 
     var startDate = this.form.controls['startDate'].value;
     var endDate = this.form.controls['endDate'].value;
@@ -105,7 +106,10 @@ export class LeaveRequestFormComponent implements OnInit {
 
     this.leaveRequestClient.postLeaveRequest(createRequest).subscribe({
       next: x => this.dialogRef.close(x),
-      error: err => console.log(err)
+      error: err => {
+        console.error('Failed to create leave request', err);
+        this.submitted = false;
+      }
     })
   }
 }

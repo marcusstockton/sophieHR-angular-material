@@ -21,6 +21,7 @@ export class UserFormComponent implements OnInit, OnDestroy {
   userForm: FormGroup;
   public editing: boolean = false;
   public loading: boolean = false;
+  public saving: boolean = false;
   public companies: KeyValuePairOfGuidAndstring[];
   public companyId: string = '';
   filteredOptions: Observable<any> | undefined;
@@ -127,9 +128,9 @@ export class UserFormComponent implements OnInit, OnDestroy {
         postcode: [null, [Validators.required]],
         county: [null, [Validators.required]],
       }),
-      managerId: [null],
+      managerId: [null, [Validators.required]],
       avatar: [null, [Validators.required]],
-      departmentId: [null],
+      departmentId: [null, [Validators.required]],
       companyId: [null, [Validators.required]],
       passportNumber: [null, []],
       nationalInsuranceNumber: [null, [Validators.pattern("^[A-Z]{0,2}[0-9]{0,6}[A-Z]{0,1}?$")]]
@@ -187,6 +188,11 @@ export class UserFormComponent implements OnInit, OnDestroy {
         this.imageSrc = this.sanitizer.bypassSecurityTrustUrl("data:image/png;base64, " + user.avatar?.avatar);
         this.userForm.patchValue(this.mapEmployeeToForm(user));
         this.loading = false;
+        const companyId = user.company?.id ?? user.companyId;
+        if (companyId) {
+          this.getManagersForComany(companyId);
+          this.getDepartmentsForCompany(companyId);
+        }
         this.cdr.detectChanges();
       },
       error: err => {
@@ -198,20 +204,42 @@ export class UserFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  companyChange() {
-    this.userForm.controls['companyId'].setValue(this.companies.find(x => x.key == this.companyId));
+  companyChange(companyId: string): void {
+    this.companyId = companyId;
+    this.userForm.controls['companyId'].setValue(companyId);
+    this.userForm.controls['managerId'].reset();
+    this.userForm.controls['departmentId'].reset();
+    this.getManagersForComany(companyId);
+    this.getDepartmentsForCompany(companyId);
+  }
 
-    this.getManagersForComany(this.companyId);
-    this.getDepartmentsForCompany(this.companyId);
+  departmentChange(departmentId: string): void {
+    this.userForm.controls['departmentId'].setValue(departmentId);
+    const matchingManagers = this.managers.filter(manager => manager.departmentId === departmentId);
+    const managerControl = this.userForm.controls['managerId'];
+
+    if (matchingManagers.length === 1) {
+      managerControl.setValue(matchingManagers[0].id ?? null);
+      return;
+    }
+
+    if (!matchingManagers.some(manager => manager.id === managerControl.value)) {
+      managerControl.reset();
+    }
+  }
+
+  get managersForSelectedDepartment(): EmployeeListDto[] {
+    const departmentId = this.userForm?.controls['departmentId']?.value;
+    return departmentId
+      ? this.managers.filter(manager => manager.departmentId === departmentId)
+      : [];
   }
 
   private getManagersForComany(companyId: string) {
     this.loading = true;
     this.employeeService.getManagersForCompanyId(companyId).subscribe((result: EmployeeListDto[]) => {
-      this.managers = result;
-      if (result.length === 1) {
-        this.userForm.controls['managerId'].setValue(result[0].id);
-      }
+      this.managers = result ?? [];
+      this.departmentChange(this.userForm.controls['departmentId'].value);
       this.loading = false;
       this.cdr.detectChanges();
     });
@@ -235,9 +263,14 @@ export class UserFormComponent implements OnInit, OnDestroy {
 
   submit(form: FormGroup) {
     if (!form.valid) {
-      this.check();
+      form.markAllAsTouched();
       return;
     }
+    if (this.saving) {
+      return;
+    }
+
+    this.saving = true;
     if (this.editing) {
       var employeeId = this.currentUserId;
       var address = { ...form.value.address } as EmployeeAddress;
@@ -246,13 +279,17 @@ export class UserFormComponent implements OnInit, OnDestroy {
 
       this.employeeService.putEmployee(employeeId!, empDetails).subscribe({
         next: (result: EmployeeDetailDto) => {
-          this._snackBar.open("Employee Updated Sucessfully", "OK", {
+          this.saving = false;
+          this._snackBar.open("Employee updated successfully", "OK", {
             duration: 2000,
             panelClass: ['success-snackbar']
           });
+          this.cdr.detectChanges();
         },
         error: err => {
+          this.saving = false;
           this.showError(`An Error Occured ${err}`);
+          this.cdr.detectChanges();
         }
       })
     } else {
@@ -269,14 +306,25 @@ export class UserFormComponent implements OnInit, OnDestroy {
             var formData = form.controls['avatar'].value;
             this.http.post(`${environment.base_url}/api/Employees/${result.id}/upload-avatar`, formData).subscribe({
               next: res => {
-                this._snackBar.open("Employee created successfully", "Ok", { duration: 5000, panelClass: ["success-snackbar"] })
-              }, error: err =>
+                this.saving = false;
+                this._snackBar.open("Employee created successfully", "Ok", { duration: 5000, panelClass: ["success-snackbar"] });
+                this.cdr.detectChanges();
+              }, error: err => {
+                this.saving = false;
                 this.showError(`An Error Occured ${err}`)
+                this.cdr.detectChanges();
+              }
             })
+          } else {
+            this.saving = false;
+            this.showError('The employee was created, but the server did not return an employee ID.');
+            this.cdr.detectChanges();
           }
         },
         error: (err: any) => {
+          this.saving = false;
           this.showError(`An Error Occured ${err}`);
+          this.cdr.detectChanges();
         }
       });
     }
@@ -289,16 +337,12 @@ export class UserFormComponent implements OnInit, OnDestroy {
   }
 
 
-  check() {
-    const controls = this.userForm.controls;
-    const invalidArr = [];
-    const validArr = [];
-    for (const name in controls) {
-      if (controls[name].status === 'INVALID') {
-        invalidArr.push(name);
-      } else {
-        validArr.push(name);
-      }
+  uppercaseNationalInsurance(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const value = input.value.toUpperCase();
+    if (input.value !== value) {
+      input.value = value;
+      this.userForm.controls['nationalInsuranceNumber'].setValue(value);
     }
   }
 

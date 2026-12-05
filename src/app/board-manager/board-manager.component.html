@@ -1,127 +1,164 @@
-<div class="manager">
+<main class="manager-dashboard">
   @if (isLoading) {
-  <div>
-    <p>Loading...</p>
-    <mat-spinner color="accent" diameter="50"></mat-spinner>
-  </div>
+  <section class="dashboard-state" role="status">
+    <mat-progress-spinner color="primary" mode="indeterminate" diameter="42"></mat-progress-spinner>
+    <h2>Loading dashboard</h2>
+    <p>Gathering company and employee information.</p>
+  </section>
   } @else if (company) {
-  <div>
-    <div class="row">
-      <!-- <div class="column">
-        <img mat-card-image src="data:image/png;base64,{{this.companyMap}}" class="companyMap" alt="Company Map" />
-      </div> -->
-      <div class="column">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Manager dashboard</p>
+      <h1>Welcome, {{ user?.userName || 'Manager' }}</h1>
+      <p class="page-subtitle">Monitor your workforce and company information.</p>
+    </div>
+  </header>
+
+  <section class="summary-grid" aria-label="Company summary">
+    <article class="summary-card company-summary">
+      @if (company.logo) {
+      <img class="company-logo" src="data:image/png;base64,{{ company.logo }}" alt="{{ company.name }} logo" />
+      } @else {
+      <span class="summary-icon company-icon"><mat-icon aria-hidden="true">business</mat-icon></span>
+      }
+      <div>
+        <span class="summary-label">Company</span>
+        <strong>{{ company.name || 'Unnamed company' }}</strong>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-icon employees-icon"><mat-icon aria-hidden="true">groups</mat-icon></span>
+      <div>
+        <span class="summary-label">Employees</span>
+        <strong>{{ totalEmployees }}</strong>
+      </div>
+    </article>
+
+    <article class="summary-card">
+      <span class="summary-icon location-icon"><mat-icon aria-hidden="true">location_on</mat-icon></span>
+      <div>
+        <span class="summary-label">Location</span>
+        <strong class="location-value">{{ company.address?.postcode || 'Not provided' }}</strong>
+      </div>
+    </article>
+  </section>
+
+  <section class="insights-grid">
+    @if (company.id) {
+    <article class="dashboard-card chart-card">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">Workforce</p>
+          <h2>Employee count by month</h2>
+        </div>
+      </div>
+      <div class="chart-container">
+        <app-employee-count-chart [companyId]="company.id"></app-employee-count-chart>
+      </div>
+    </article>
+    }
+
+    <article class="dashboard-card map-card">
+      <div class="card-heading">
+        <div>
+          <p class="eyebrow">Office</p>
+          <h2>Company location</h2>
+        </div>
+      </div>
+      <div class="map-frame">
         <app-map [lat]="company.address?.lat" [lng]="company.address?.lon"></app-map>
       </div>
-    </div>
-    <h2>Welcome Manager {{this.user['userName']}}</h2>
-    <div class="row">
-      <div class="column">
-        <!-- TODO: Add chartjs and implment a chart to show employee churn by month -->
-        @if(company && company.id) {
-        <h3>Employee Count by Month</h3>
-        <app-employee-count-chart [companyId]="company.id"></app-employee-count-chart>
-        }
+      <div class="address-details">
+        <mat-icon aria-hidden="true">place</mat-icon>
+        <div>
+          <strong>{{ company.name }}</strong>
+          <span>
+            {{ company.address?.line1 }} {{ company.address?.line2 }} {{ company.address?.line3 }}
+            {{ company.address?.line4 }}{{ company.address?.county ? ', ' + company.address?.county : '' }}
+          </span>
+          @if (company.address?.postcode) {
+          <span>{{ company.address?.postcode | uppercase }}</span>
+          }
+        </div>
       </div>
-    </div>
-    <div class="container">
-      <div class="item">
-        @if (company.logo) {
-        <mat-card appearance="outlined" class="image-card">
-          <img mat-card-image src="data:image/png;base64,{{company.logo}}" alt="Company Logo" />
-        </mat-card>
-        }
-      </div>
-      <div class="item">
-        <mat-card appearance="outlined">
-          <mat-card-title>Employee Count</mat-card-title>
-          <mat-card-content class="centre-card">
-            <h1>{{dataSource.data.length}}</h1>
-          </mat-card-content>
-        </mat-card>
-      </div>
-      <div class="item">
-        <mat-card appearance="outlined">
-          <mat-card-title>
-            {{company.name}}
-          </mat-card-title>
-          <mat-card-content>
-            <p><small>{{company.address?.line1}} {{company.address?.line2}} {{company.address?.line3}}
-                {{company.address?.line4}}</small></p>
-            <p><small>{{company.address?.county}}</small></p>
-            <p><small>{{company.address?.postcode | uppercase}}</small></p>
-          </mat-card-content>
-        </mat-card>
-      </div>
-    </div>
-    <div class="row">
-      <mat-card class="card-table">
-        <mat-card-content>
-          <div class="table">
-            <mat-form-field>
-              <mat-label>Filter</mat-label>
-              <input matInput (keyup)="applyFilter($event)" placeholder="Search" #input>
-            </mat-form-field>
-            <div class="mat-elevation-z8">
-              @if (isLoading) {
-              <div class="spinner-container">
-                <mat-spinner diameter="25"></mat-spinner>
-              </div>
-              }
-              <table mat-table [dataSource]="dataSource" matSort>
-                <ng-container matColumnDef="firstName">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header> First Name </th>
-                  <td mat-cell *matCellDef="let row"> {{row.firstName}} </td>
-                </ng-container>
-                <ng-container matColumnDef="lastName">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header> Last Name </th>
-                  <td mat-cell *matCellDef="let row"> {{row.lastName}} </td>
-                </ng-container>
-                <ng-container matColumnDef="jobTitle">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header> Job Title </th>
-                  <td mat-cell *matCellDef="let row"> {{row.jobTitle}} </td>
-                </ng-container>
-                <ng-container matColumnDef="workEmailAddress">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header> Work Email </th>
-                  <td mat-cell *matCellDef="let row"> {{row.workEmailAddress}} </td>
-                </ng-container>
-                <ng-container matColumnDef="workPhoneNumber">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header> Work Number </th>
-                  <td mat-cell *matCellDef="let row"> {{row.workPhoneNumber}} </td>
-                </ng-container>
-                <ng-container matColumnDef="holidayAllowance">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header> Leave Allowance </th>
-                  <td mat-cell *matCellDef="let row"> {{row.holidayAllowance}} </td>
-                </ng-container>
-                <ng-container matColumnDef="dateOfBirth">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header> DoB </th>
-                  <td mat-cell *matCellDef="let row"> {{row.dateOfBirth | date : 'mediumDate'}} </td>
-                </ng-container>
-                <ng-container matColumnDef="startOfEmployment">
-                  <th mat-header-cell *matHeaderCellDef mat-sort-header> Start Date </th>
-                  <td mat-cell *matCellDef="let row"> {{row.startOfEmployment | date : 'mediumDate'}} </td>
-                </ng-container>
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="getEmployeeRecord(row)"></tr>
-                <tr class="mat-row" *matNoDataRow>
-                  <td class="mat-cell" colspan="4">No data matching the filter "{{input.value}}"</td>
-                </tr>
-              </table>
-              @if (dataSource.data.length === 0 && !isLoading) {
-              <div>No data</div>
-              }
-              <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" [length]="this.totalEmployees" [pageSize]="5"
-                aria-label="Select page of users"></mat-paginator>
-            </div>
-          </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
-  } @else {
-  <div>
-    <p>No company data available.</p>
-  </div>
-  }
+    </article>
+  </section>
 
-</div>
+  <section class="dashboard-card employee-card">
+    <div class="table-toolbar">
+      <div>
+        <p class="eyebrow">Directory</p>
+        <h2>Employees</h2>
+        <p>{{ dataSource.filteredData.length }} of {{ totalEmployees }} employees</p>
+      </div>
+      <mat-form-field appearance="outline" class="employee-filter">
+        <mat-label>Search employees</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput (keyup)="applyFilter($event)" placeholder="Name or job title" #input />
+      </mat-form-field>
+    </div>
+
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="dataSource" matSort>
+        <ng-container matColumnDef="firstName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>First name</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="employee-name">{{ row.firstName }} {{ row.lastName }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="lastName">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Last name</th>
+          <td mat-cell *matCellDef="let row">{{ row.lastName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="jobTitle">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Job title</th>
+          <td mat-cell *matCellDef="let row">{{ row.jobTitle || '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="workEmailAddress">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Work email</th>
+          <td mat-cell *matCellDef="let row">{{ row.workEmailAddress || '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="workPhoneNumber">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Work number</th>
+          <td mat-cell *matCellDef="let row">{{ row.workPhoneNumber || '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="holidayAllowance">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Leave allowance</th>
+          <td mat-cell *matCellDef="let row">{{ row.holidayAllowance ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="dateOfBirth">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Date of birth</th>
+          <td mat-cell *matCellDef="let row">{{ row.dateOfBirth ? (row.dateOfBirth | date : 'mediumDate') : '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="startOfEmployment">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Start date</th>
+          <td mat-cell *matCellDef="let row">{{ row.startOfEmployment ? (row.startOfEmployment | date : 'mediumDate') : '—' }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="employee-row"
+          (click)="getEmployeeRecord(row)"></tr>
+        <tr class="empty-row" *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <mat-icon aria-hidden="true">person_search</mat-icon>
+              <strong>No employees found</strong>
+              <span>Try a different search term.</span>
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" [length]="totalEmployees" [pageSize]="5"
+      showFirstLastButtons aria-label="Select page of employees"></mat-paginator>
+  </section>
+  } @else {
+  <section class="dashboard-state" role="alert">
+    <mat-icon aria-hidden="true">domain_disabled</mat-icon>
+    <h2>No company data available</h2>
+    <p>This dashboard will appear once company information is available.</p>
+  </section>
+  }
+</main>

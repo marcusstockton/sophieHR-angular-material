@@ -3,6 +3,7 @@ import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms
 import { Router } from '@angular/router';
 import { AccountClient, UserLogins } from '../client';
 import { TokenStorageService } from '../_services/token-storage.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -12,6 +13,8 @@ import { TokenStorageService } from '../_services/token-storage.service';
 })
 export class LoginComponent implements OnInit {
   retrievingManagers: boolean = false;
+  retrievingAdmins: boolean = false;
+  readonly showDemoAccounts = !environment.production;
 
   form: UntypedFormGroup;
 
@@ -43,15 +46,19 @@ export class LoginComponent implements OnInit {
       this.isLoggedIn = true;
       this.redirectUser(this.tokenStorage.getUser()?.role || '');
     }
-    this.getManagers();
+    if (this.showDemoAccounts) {
+      this.getManagers();
+    }
   }
 
 
   onSubmit(form: UntypedFormGroup): void {
     if (!form.valid) {
+      form.markAllAsTouched();
       return;
     }
     this.loggingIn = true;
+    this.errorMessage = '';
     const { username, password } = form.value;
 
     const userlogin: UserLogins = {
@@ -73,20 +80,25 @@ export class LoginComponent implements OnInit {
       error: (err) => {
         this.loggingIn = false;
         this.isLoginFailed = true;
+        this.errorMessage = 'We couldn’t sign you in. Check your username and password, then try again.';
+        this.cdr.detectChanges();
       }
     })
   }
 
   getManagers() {
     this.retrievingManagers = true;
+    this.retrievingAdmins = true;
 
     this.authService.getListOfCompanyAdmins().subscribe({
       next: x => {
         this.admins = x ?? [];
+        this.retrievingAdmins = false;
         this.cdr.detectChanges();
       },
       error: (err) => {
         this.admins = [];
+        this.retrievingAdmins = false;
         console.error('Error retrieving company admins:', err);
         this.cdr.detectChanges();
       }
@@ -104,6 +116,13 @@ export class LoginComponent implements OnInit {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  clearError(): void {
+    if (this.errorMessage) {
+      this.errorMessage = '';
+      this.isLoginFailed = false;
+    }
   }
 
   redirectUser(role: string) {

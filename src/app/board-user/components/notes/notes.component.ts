@@ -1,6 +1,6 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { timeout } from 'rxjs';
+import { finalize, timeout } from 'rxjs';
 import { NoteDetailDto, NotesClient, NoteType } from 'src/app/client';
 import { NoteFormDialogComponent } from 'src/app/dialogs/notes/note-form-dialog/note-form-dialog.component';
 
@@ -10,32 +10,39 @@ import { NoteFormDialogComponent } from 'src/app/dialogs/notes/note-form-dialog/
   styleUrls: ['./notes.component.scss'],
   standalone: false
 })
-export class NotesComponent implements OnChanges {
+export class NotesComponent {
 
-  notes = signal<NoteDetailDto[]>([]);
+  notes: NoteDetailDto[] = [];
   isLoading = false;
   loadError = false;
-  private requestedEmployeeId: string | undefined;
+  private employeeIdValue: string | undefined;
 
   constructor(
     readonly dialog: MatDialog,
-    private notesClient: NotesClient) { }
-  @Input() employeeId: string | undefined;
-  @Output() noteChangedEvent = new EventEmitter<boolean>();
-
-  ngOnChanges(changes: SimpleChanges): void {
-    const employeeId = changes['employeeId']?.currentValue;
-    if (employeeId != null && employeeId !== this.requestedEmployeeId) {
-      this.requestedEmployeeId = employeeId;
-      this.getEmployeeNotes(employeeId);
+    private notesClient: NotesClient,
+    private cdr: ChangeDetectorRef) { }
+  @Input()
+  set employeeId(value: string | undefined) {
+    if (value && value !== this.employeeIdValue) {
+      this.employeeIdValue = value;
+      this.getEmployeeNotes(value);
     }
   }
+  get employeeId(): string | undefined {
+    return this.employeeIdValue;
+  }
+  @Output() noteChangedEvent = new EventEmitter<boolean>();
 
   public openNoteDialog(note: any) {
-    const dialogRef = this.dialog.open(NoteFormDialogComponent, { width: '600px', data: { note, employeeId: this.employeeId } });
+    const dialogRef = this.dialog.open(NoteFormDialogComponent, {
+      width: '620px',
+      maxWidth: 'calc(100vw - 32px)',
+      panelClass: 'professional-dialog',
+      data: { note, employeeId: this.employeeId }
+    });
     dialogRef.afterClosed().subscribe({
       next: (res: any) => {
-        if (res.data === 'created' || res.data === 'updated' || res.data == "deleted") {
+        if (res?.data === 'created' || res?.data === 'updated' || res?.data === 'deleted') {
           this.getEmployeeNotes(this.employeeId);
         }
       },
@@ -43,36 +50,34 @@ export class NotesComponent implements OnChanges {
     });
   };
 
-  getEmployeeNotes(employeeId: any) {
-    console.log('Fetching notes for employeeId:', employeeId);
-    if (employeeId == null) {
+  getEmployeeNotes(employeeId: string | undefined = this.employeeId) {
+    if (!employeeId) {
       this.isLoading = false;
       this.loadError = true;
+      this.cdr.detectChanges();
       return;
     }
 
     this.isLoading = true;
     this.loadError = false;
-    try {
-      this.notesClient.getNotesForEmployee(employeeId).pipe(timeout(10000)).subscribe({
-        next: (result: NoteDetailDto[]) => {
-          const sortedNotes = (result ?? []).sort((a, b) =>
-            new Date(b.createdDate!).getTime() - new Date(a.createdDate!).getTime());
-          this.notes.set(sortedNotes);
-          console.log('Notes loaded:', sortedNotes.length);
-          this.isLoading = false;
-        },
-        error: () => {
-          this.notes.set([]);
-          this.isLoading = false;
-          this.loadError = true;
-        }
-      });
-    } catch {
-      this.notes.set([]);
-      this.isLoading = false;
-      this.loadError = true;
-    }
+    this.notesClient.getNotesForEmployee(employeeId).pipe(
+      timeout({ first: 10000 }),
+      finalize(() => {
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
+      next: (result: NoteDetailDto[]) => {
+        this.notes = (result ?? []).sort((a, b) =>
+          new Date(b.createdDate ?? 0).getTime() - new Date(a.createdDate ?? 0).getTime());
+        this.loadError = false;
+      },
+      error: error => {
+        this.notes = [];
+        this.loadError = true;
+        console.error('Failed to load employee notes', error);
+      }
+    });
   }
 
   getNoteTypeNameByValue(value: number) {

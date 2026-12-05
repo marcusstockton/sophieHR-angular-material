@@ -1,65 +1,114 @@
-<div class="login">
-  <div class="flex-container">
-    <mat-card appearance="outlined">
-      <mat-card-header>
-        <mat-card-title>SIGN IN</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <form [formGroup]="form" (ngSubmit)="onSubmit(form)">
-          <mat-form-field>
-            <mat-label>Username</mat-label>
-            <span matPrefix><mat-icon>account_box</mat-icon></span>
-            <input matInput placeholder="UserName" formControlName="username" #nameInput>
-            <mat-hint>Your username</mat-hint>
-            <mat-error>Username is required</mat-error>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>Password</mat-label>
-            <input matInput formControlName="password" [type]="hidePassword ? 'password' : 'text'"
-              placeholder="password">
-            <button mat-icon-button matSuffix (click)="hidePassword = !hidePassword" [attr.aria-label]="'Hide password'"
-              [attr.aria-pressed]="hidePassword" type="button">
-              <mat-icon>{{hidePassword ? 'visibility_off' : 'visibility'}}</mat-icon>
-            </button>
-            <mat-hint>Your password</mat-hint>
-            <mat-error>Password is required</mat-error>
-          </mat-form-field>
-          @if (errorMessage) {
-          <mat-error>{{errorMessage}}</mat-error>
-          }
-          <div class="row">
-            <button mat-raised-button color="primary" [disabled]="!form.valid || loggingIn" type="submit">
-              Login
-            </button>
-            <div class="example-spacer"></div>
-            @if (loggingIn) {
-            <mat-spinner color="accent" [diameter]="25"></mat-spinner>
+<main class="login-page">
+  <div class="login-backdrop" aria-hidden="true"></div>
+  <div class="login-shell">
+    <aside class="brand-panel">
+      <div class="brand-lockup">
+        <span class="brand-mark"><mat-icon aria-hidden="true">groups</mat-icon></span>
+        <span>Sophie <strong>HR</strong></span>
+      </div>
+
+      <div class="brand-copy">
+        <p class="brand-eyebrow">People-first HR</p>
+        <h1>Everything your team needs, in one place.</h1>
+        <p>Support your people with clear, connected tools for employee information and time off.</p>
+      </div>
+
+      <div class="brand-features" aria-label="Platform features">
+        <span><mat-icon aria-hidden="true">badge</mat-icon> Employee information</span>
+        <span><mat-icon aria-hidden="true">event_available</mat-icon> Leave management</span>
+      </div>
+
+      @if (showDemoAccounts) {
+      <details class="demo-access">
+        <summary>
+          <span>
+            <strong>Demo accounts</strong>
+            <small>Development environment only</small>
+          </span>
+          <mat-icon aria-hidden="true">expand_more</mat-icon>
+        </summary>
+        <div class="demo-groups">
+          <section>
+            <h2>Managers</h2>
+            @if (retrievingManagers) {
+            <p class="demo-loading">Loading accounts…</p>
+            } @else if (managers.length) {
+            @for (manager of managers; track manager) {
+            <span class="demo-account">{{ manager }}</span>
             }
-          </div>
-        </form>
-        <mat-card-title class="title">Managers</mat-card-title>
-        <mat-card-subtitle>
-          @if (retrievingManagers) {
-          <p>Getting some manager usernames...</p>
+            } @else {
+            <p class="demo-loading">No demo managers available.</p>
+            }
+          </section>
+          <section>
+            <h2>Company admins</h2>
+            @if (retrievingAdmins) {
+            <p class="demo-loading">Loading accounts…</p>
+            } @else if (admins.length) {
+            @for (admin of admins; track admin) {
+            <span class="demo-account">{{ admin }}</span>
+            }
+            } @else {
+            <p class="demo-loading">No demo admins available.</p>
+            }
+          </section>
+        </div>
+      </details>
+      }
+    </aside>
+
+    <section class="login-panel" aria-labelledby="login-title">
+      <header class="login-heading">
+        <p class="login-eyebrow">Welcome back</p>
+        <h2 id="login-title">Sign in to your account</h2>
+        <p>Enter your credentials to continue.</p>
+      </header>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit(form)" novalidate>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Username</mat-label>
+          <mat-icon matPrefix aria-hidden="true">account_circle</mat-icon>
+          <input matInput formControlName="username" autocomplete="username" (input)="clearError()">
+          @if (form.controls['username'].hasError('required')) {
+          <mat-error>Enter your username.</mat-error>
           }
-          @for (admin of managers; track admin) {
-          <div>
-            <small>{{admin}}</small>
-          </div>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Password</mat-label>
+          <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+          <input matInput formControlName="password" autocomplete="current-password"
+            [type]="hidePassword ? 'password' : 'text'" (input)="clearError()">
+          <button mat-icon-button matSuffix type="button" class="visibility-button"
+            (click)="hidePassword = !hidePassword"
+            [attr.aria-label]="hidePassword ? 'Show password' : 'Hide password'"
+            [attr.aria-pressed]="!hidePassword">
+            <mat-icon aria-hidden="true">{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (form.controls['password'].hasError('required')) {
+          <mat-error>Enter your password.</mat-error>
           }
-        </mat-card-subtitle>
-        <mat-card-title class="title">Company Admins</mat-card-title>
-        <mat-card-subtitle>
-          @if (retrievingManagers) {
-          <p>Getting some HR usernames...</p>
+        </mat-form-field>
+
+        @if (errorMessage) {
+        <div class="login-error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+        }
+
+        <button mat-flat-button color="primary" class="login-submit"
+          [disabled]="!form.valid || loggingIn" type="submit">
+          @if (loggingIn) {
+          <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+          <mat-icon aria-hidden="true">arrow_forward</mat-icon>
           }
-          @for (admin of admins; track admin) {
-          <div>
-            <small>{{admin}}</small>
-          </div>
-          }
-        </mat-card-subtitle>
-      </mat-card-content>
-    </mat-card>
+          <span>{{ loggingIn ? 'Signing in…' : 'Sign in' }}</span>
+        </button>
+      </form>
+
+      <p class="login-footer">Need access? Contact your organisation’s HR administrator.</p>
+    </section>
   </div>
-</div>
+</main>

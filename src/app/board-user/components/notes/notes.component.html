@@ -1,32 +1,50 @@
-<mat-card appearance="outlined">
-  <mat-card-header class="noteTitle">
-    <mat-card-title>Notes</mat-card-title>
-    <button mat-icon-button aria-label="Edit" (click)="openNoteDialog(null)">
-      <mat-icon style="cursor: pointer;">add</mat-icon>
-    </button>
-  </mat-card-header>
-  <mat-card-content>
-    @if (isLoading) {
-    <p>Loading notes...</p>
-    } @else if (loadError) {
-    <p>Unable to load notes.</p>
-    } @else if (notes().length === 0) {
-    <p>No notes found.</p>
-    }
-    <div *ngFor="let note of notes()">
-      <div>
-        <div class="note-box">
-          <div class="noteTitle">
-            <h4 class="text">{{note.title}}</h4>
-            <h5>{{getNoteTypeNameByValue(note.noteType!)}}</h5>
-            <button mat-icon-button aria-label="Edit" (click)="openNoteDialog(note)">
-              <mat-icon style="cursor: pointer;">edit icon</mat-icon>
-            </button>
-          </div>
-          <p><small>{{note.createdDate | date:'medium'}}</small></p>
-          <p>{{note.content}}</p>
-        </div>
-      </div>
+<section class="notes-card">
+  <header class="section-header">
+    <div>
+      <p class="eyebrow">Employee record</p>
+      <h2>Notes</h2>
     </div>
-  </mat-card-content>
-</mat-card>
+    <button mat-flat-button color="primary" (click)="openNoteDialog(null)">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Add note
+    </button>
+  </header>
+
+  <div class="notes-body">
+    @if (isLoading) {
+    <div class="content-state" role="status">
+      <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+      <span>Loading notes…</span>
+    </div>
+    } @else if (loadError) {
+    <div class="content-state">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <strong>Notes unavailable</strong>
+      <span>There was a problem loading this employee’s notes.</span>
+      <button mat-stroked-button type="button" (click)="getEmployeeNotes()">Try again</button>
+    </div>
+    } @else if (notes.length === 0) {
+    <div class="content-state">
+      <mat-icon aria-hidden="true">sticky_note_2</mat-icon>
+      <strong>No notes yet</strong>
+      <span>Add the first note for this employee.</span>
+    </div>
+    } @else {
+    <div class="notes-list">
+      @for (note of notes; track $index) {
+      <article class="note-item">
+        <div class="note-topline">
+          <span class="note-type">{{ getNoteTypeNameByValue(note.noteType!) }}</span>
+          <button mat-icon-button aria-label="Edit note" (click)="openNoteDialog(note)">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+          </button>
+        </div>
+        <h3>{{ note.title }}</h3>
+        <p class="note-content">{{ note.content }}</p>
+        <time>{{ note.createdDate | date:'medium' }}</time>
+      </article>
+      }
+    </div>
+    }
+  </div>
+</section>

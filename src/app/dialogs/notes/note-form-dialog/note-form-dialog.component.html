@@ -1,49 +1,58 @@
-<mat-card-title class="toolbar-title">{{noteData.title}}</mat-card-title>
-<mat-dialog-content>
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">Employee record</p>
+    <h2>{{ noteData?.id ? 'Edit note' : 'Add note' }}</h2>
+  </div>
+  <button mat-icon-button mat-dialog-close type="button" class="dialog-close-button" aria-label="Close">
+    <span class="close-glyph" aria-hidden="true"></span>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
   <form [formGroup]="form">
-    <div class="row">
-      <div class="column">
-        <mat-form-field appearance="fill">
-          <mat-label>Note Type</mat-label>
-          <mat-select formControlName="noteTypeId">
-            @for (notetype of noteTypes; track notetype) {
-              <mat-option [value]="notetype.key">
-                {{notetype.value}}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </div>
-    <div class="row">
-      <div class="column">
-        <mat-form-field appearance="fill" class="full-width">
-          <mat-label>Title</mat-label>
-          <input matInput formControlName="title" required>
-          <mat-hint>Note Title</mat-hint>
-        </mat-form-field>
-      </div>
-    </div>
-    <div class="row">
-      <div class="column">
-        <mat-form-field appearance="fill" class="full-width">
-          <mat-label>Content</mat-label>
-          <textarea matInput formControlName="content" rows="10"></textarea>
-        </mat-form-field>
-      </div>
-    </div>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Note type</mat-label>
+      <mat-select formControlName="noteTypeId">
+        @for (notetype of noteTypes; track notetype.key) {
+        <mat-option [value]="notetype.key">{{ notetype.value }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Title</mat-label>
+      <input matInput formControlName="title" required maxlength="120">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Content</mat-label>
+      <textarea matInput formControlName="content" rows="8" required></textarea>
+    </mat-form-field>
   </form>
-  @if (this.noteData.createdDate) {
-    <small class="row">Created on {{noteData.createdDate | date:'medium'}}</small>
-  }
-  @if (this.noteData.updatedDate) {
-    <small class="row">Updated on {{noteData.updatedDate | date:'medium'}}</small>
+
+  @if (noteData?.createdDate || noteData?.updatedDate) {
+  <div class="record-meta">
+    @if (noteData.createdDate) {
+    <span>Created {{ noteData.createdDate | date:'medium' }}</span>
+    }
+    @if (noteData.updatedDate) {
+    <span>Updated {{ noteData.updatedDate | date:'medium' }}</span>
+    }
+  </div>
   }
 </mat-dialog-content>
-<mat-dialog-actions>
-  <button mat-raised-button color="warn" [hidden]="noteData.id == null"
-  (click)="deleteNote(noteData.id!)">Delete</button>
-  <button mat-raised-button mat-dialog-close>Cancel</button>
-  <button mat-raised-button color="primary" (click)="onSubmit()"
-  [disabled]="!form.valid || !form.dirty || submitted">Ok</button>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  @if (noteData?.id) {
+  <button mat-button color="warn" (click)="deleteNote(noteData.id!)">
+    <mat-icon aria-hidden="true">delete</mat-icon>
+    Delete
+  </button>
+  }
+  <span class="action-spacer"></span>
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" (click)="onSubmit()"
+    [disabled]="!form.valid || !form.dirty || submitted">
+    {{ noteData?.id ? 'Save changes' : 'Add note' }}
+  </button>
 </mat-dialog-actions>

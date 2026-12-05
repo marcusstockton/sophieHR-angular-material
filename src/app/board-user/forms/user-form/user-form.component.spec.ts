@@ -3,7 +3,7 @@ import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { of } from 'rxjs';
-import { CompaniesClient, DepartmentsClient, EmployeesClient, KeyValuePairOfGuidAndstring } from 'src/app/client';
+import { CompaniesClient, DepartmentsClient, EmployeeListDto, EmployeesClient, KeyValuePairOfGuidAndstring } from 'src/app/client';
 
 import { UserFormComponent } from './user-form.component';
 import { BoardUserModule } from '../../board-user.module';
@@ -78,5 +78,37 @@ describe('UserFormComponent', () => {
   it('should request the manager and department lists when the only company in the company dropdown is preselected', () => {
     expect(mockEmployeesClient.getManagersForCompanyId).toHaveBeenCalledWith('1');
     expect(mockDepartmentsClient.getDepartmentsByCompanyId).toHaveBeenCalledWith('1');
+  });
+
+  it('should require a manager and department when no department manager is available', () => {
+    expect(component.userForm.controls['managerId'].hasError('required')).toBeTrue();
+    expect(component.userForm.controls['departmentId'].hasError('required')).toBeTrue();
+    expect(fixture.nativeElement.textContent).toContain('Department manager');
+    expect(fixture.nativeElement.textContent).toContain('Select a department to assign its manager.');
+  });
+
+  it('should automatically select the manager assigned to the selected department', () => {
+    component.managers = [
+      { id: 'manager-1', departmentId: 'department-1' } as EmployeeListDto,
+      { id: 'manager-2', departmentId: 'department-2' } as EmployeeListDto,
+    ];
+
+    component.departmentChange('department-1');
+
+    expect(component.userForm.controls['managerId'].value).toBe('manager-1');
+    expect(component.managersForSelectedDepartment.map(manager => manager.id)).toEqual(['manager-1']);
+  });
+
+  it('should show only managers from the selected department when more than one is available', () => {
+    component.managers = [
+      { id: 'manager-1', departmentId: 'department-1' } as EmployeeListDto,
+      { id: 'manager-2', departmentId: 'department-1' } as EmployeeListDto,
+      { id: 'manager-3', departmentId: 'department-2' } as EmployeeListDto,
+    ];
+    component.departmentChange('department-1');
+
+    expect(component.userForm.controls['managerId'].value).toBeNull();
+    expect(component.managersForSelectedDepartment.map(manager => manager.id))
+      .toEqual(['manager-1', 'manager-2']);
   });
 });

@@ -38,4 +38,15 @@ describe('NotesComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should load notes when the employee id is set', () => {
+    const notes = [{ id: '1', title: 'Test note' } as any];
+    mockNotesClient.getNotesForEmployee.and.returnValue(of(notes));
+
+    component.employeeId = 'employee-1';
+    fixture.detectChanges();
+
+    expect(mockNotesClient.getNotesForEmployee).toHaveBeenCalledWith('employee-1');
+    expect(component.notes).toEqual(notes);
+  });
 });

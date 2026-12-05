@@ -1,3 +1,51 @@
-.full-width{
-    width: 100%;
+.full-width { width: 100%; }
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 24px 14px;
+  border-bottom: 1px solid #edf0f4;
 }
+.dialog-header h2 { margin: 0; color: #182230; font-size: 1.2rem; }
+.dialog-close-button {
+  position: relative;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f2f4f7;
+  color: #344054;
+  padding: 0;
+  --mat-icon-button-icon-color: #344054;
+}
+.close-glyph,
+.close-glyph::before,
+.close-glyph::after { position: absolute; }
+.close-glyph { inset: 0; }
+.close-glyph::before,
+.close-glyph::after {
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: #344054;
+  content: '';
+}
+.close-glyph::before { transform: translate(-50%, -50%) rotate(45deg); }
+.close-glyph::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.dialog-close-button:hover { background: #e4e7ec; }
+.dialog-close-button:focus-visible { outline: 2px solid #315eb8; outline-offset: 2px; }
+.eyebrow {
+  margin: 0 0 5px;
+  color: #667085;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.dialog-content { display: block; min-width: 0; padding: 20px 24px 8px; }
+.dialog-content form { display: grid; gap: 4px; }
+.record-meta { display: flex; flex-wrap: wrap; gap: 12px; color: #98a2b3; font-size: .72rem; }
+.dialog-actions { gap: 8px; padding: 12px 24px 18px; border-top: 1px solid #edf0f4; }
+.action-spacer { flex: 1; }

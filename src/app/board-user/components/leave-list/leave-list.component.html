@@ -1,35 +1,55 @@
-<mat-card appearance="outlined">
-  <mat-card-header class="leaveTitle">
-    <mat-card-title>Leave</mat-card-title>
-    <button mat-icon-button aria-label="Add Leave Request" (click)="openLeaveDialog(null)">
-      <mat-icon style="cursor: pointer;">add</mat-icon>
+<section class="leave-card">
+  <header class="section-header">
+    <div>
+      <p class="eyebrow">Time off</p>
+      <h2>Leave requests</h2>
+    </div>
+    <button mat-flat-button color="primary" (click)="openLeaveDialog(null)">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Request
     </button>
-  </mat-card-header>
-  <mat-card-content>
-    @if (leaveRequests != null && leaveRequests.length > 0) {
-      <div>
-        @for (leaveRequest of leaveRequests; track leaveRequest) {
+  </header>
+
+  <div class="leave-body">
+    @if (isLoading) {
+    <div class="content-state" role="status">
+      <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+      <span>Loading leave requests…</span>
+    </div>
+    } @else if (loadError) {
+    <div class="content-state" role="alert">
+      <mat-icon aria-hidden="true">cloud_off</mat-icon>
+      <strong>Leave requests unavailable</strong>
+      <span>There was a problem loading this employee’s leave.</span>
+      <button mat-stroked-button type="button" (click)="loadLeaveRequests()">Try again</button>
+    </div>
+    } @else if (leaveRequests.length > 0) {
+    <div class="leave-list">
+      @for (leaveRequest of leaveRequests; track leaveRequest.id) {
+      <article class="leave-item">
+        <div class="leave-topline">
           <div>
-            <div class="row">
-              <p class="column">Type: {{ LeaveType[leaveRequest.leaveType!]}}</p>
-              <mat-icon fontIcon="{{getLeaveApproval(leaveRequest)}}"></mat-icon>
-            </div>
-            <div class="row">
-              <p>Start Date: {{leaveRequest.startDate | date}} </p>
-            </div>
-            <div class="row">
-              <p>End Date: {{leaveRequest.endDate | date}} </p>
-            </div>
-            <div class="row">
-              <p>Comments: {{leaveRequest.comments}}</p>
-            </div>
-            <!-- TODO: Remove -->
-            <pre>{{leaveRequest | json}}</pre>
+            <span class="leave-type">{{ LeaveType[leaveRequest.leaveType!] }}</span>
+            <strong>{{ leaveRequest.startDate | date:'d MMM y' }} – {{ leaveRequest.endDate | date:'d MMM y' }}</strong>
           </div>
+          <span class="status-badge" [class.approved]="getLeaveStatus(leaveRequest) === 'Approved'"
+            [class.denied]="getLeaveStatus(leaveRequest) === 'Declined'"
+            [class.pending]="getLeaveStatus(leaveRequest) === 'Pending'">
+            {{ getLeaveStatus(leaveRequest) }}
+          </span>
+        </div>
+        @if (leaveRequest.comments) {
+        <p>{{ leaveRequest.comments }}</p>
         }
-      </div>
+      </article>
+      }
+    </div>
     } @else {
-      No Leave added yet
+    <div class="content-state">
+      <mat-icon aria-hidden="true">calendar_month</mat-icon>
+      <strong>No leave requests</strong>
+      <span>Requests will appear here once added.</span>
+    </div>
     }
-  </mat-card-content>
-</mat-card>
+  </div>
+</section>

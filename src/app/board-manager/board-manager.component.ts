@@ -20,7 +20,7 @@ export class BoardManagerComponent implements OnInit, AfterViewInit {
   isLoading = false;
   totalEmployees = 0;
   dataSource = new MatTableDataSource<EmployeeListDto>();
-  displayedColumns: string[] = ['firstName', 'lastName', 'jobTitle', 'workEmailAddress', 'workPhoneNumber', 'holidayAllowance', 'dateOfBirth', 'startOfEmployment'];
+  displayedColumns: string[] = ['firstName', 'jobTitle', 'workEmailAddress', 'workPhoneNumber', 'holidayAllowance', 'dateOfBirth', 'startOfEmployment'];
   @ViewChild(MatPaginator) private paginator: MatPaginator;
   @ViewChild(MatSort) sort: MatSort;
 

@@ -1,109 +1,65 @@
-<mat-card-title>Leave Request</mat-card-title>
-<mat-dialog-content>
+<header class="dialog-header">
+  <div>
+    <p class="eyebrow">Time off</p>
+    <h2>New leave request</h2>
+  </div>
+  <button mat-icon-button mat-dialog-close type="button" class="dialog-close-button" aria-label="Close">
+    <span class="close-glyph" aria-hidden="true"></span>
+  </button>
+</header>
+
+<mat-dialog-content class="dialog-content">
   <form [formGroup]="form">
-    <div class="row">
-      <div class="column">
-        <mat-form-field appearance="fill">
-          <mat-label>Leave Type</mat-label>
-          <mat-select placeholder="Leave Type" formControlName="leaveType">
-            @for (x of this.leaveTypes | keyvalue; track x) {
-              <mat-option [value]="x.key">
-                {{x.value}}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-      </div>
-    </div>
-    <div class="row">
-      <div class="column">
-        <mat-form-field appearance="fill">
-          <mat-label>Start Date</mat-label>
-          <input matInput [matDatepicker]="sdpicker" formControlName="startDate" placeholder="Start Date"
-            (dateChange)="startDateChange($event.value)">
-            <mat-hint>DD/MM/YYYY</mat-hint>
-            <mat-datepicker-toggle matSuffix [for]="sdpicker"></mat-datepicker-toggle>
-            <mat-datepicker #sdpicker></mat-datepicker>
-          </mat-form-field>
-
-          <!-- <mat-slide-toggle style="padding-left:10px;" *ngIf="isMultiDay" (change)="startDatePartial($event.checked)">Half
-        Day</mat-slide-toggle> -->
-
-        <!-- <mat-form-field appearance="fill" *ngIf="startDatePartialDay">
-        <mat-label>Length</mat-label>
-        <mat-select>
-          <mat-option *ngFor="let dateOption of startDateOptions" [value]="dateOption.id">
-            {{dateOption.name}}
-          </mat-option>
-        </mat-select>
-      </mat-form-field> -->
-    </div>
-    <div class="column">
-      <mat-form-field appearance="fill">
-        <mat-label>End Date</mat-label>
-        <input matInput [matDatepicker]="edpicker" formControlName="endDate" placeholder="End Date"
-          (dateChange)="endDateChange($event.value)">
-          <mat-hint>DD/MM/YYYY</mat-hint>
-          <mat-datepicker-toggle matSuffix [for]="edpicker"></mat-datepicker-toggle>
-          <mat-datepicker #edpicker></mat-datepicker>
-        </mat-form-field>
-
-        <!-- <mat-slide-toggle style="padding-left:10px;" *ngIf="isMultiDay" (change)="endDatePartial($event.checked)">Half
-      Day</mat-slide-toggle> -->
-
-      <!-- <mat-form-field appearance="fill" *ngIf="endDatePartialDay">
-      <mat-label>Length</mat-label>
-      <mat-select>
-        <mat-option *ngFor="let dateOption of endDateOptions" [value]="dateOption.id">
-          {{dateOption.name}}
-        </mat-option>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Leave type</mat-label>
+      <mat-select formControlName="leaveType">
+        @for (x of leaveTypes | keyvalue; track x.key) {
+        <mat-option [value]="x.key">{{ x.value }}</mat-option>
+        }
       </mat-select>
-    </mat-form-field> -->
-  </div>
-</div>
-<div>
-  <!-- <mat-form-field appearance="fill" *ngIf="!isMultiDay">
-  <mat-label>Length</mat-label>
-  <mat-select>
-    <mat-option *ngFor="let dateOption of oneDateOptions" [value]="dateOption">
-      {{dateOption}}
-    </mat-option>
-  </mat-select>
-</mat-form-field> -->
-</div>
-
-<div class="row">
-  <div class="column">
-    <mat-form-field appearance="fill">
-      <mat-label>Hours (per day)</mat-label>
-      <input matInput formControlName="hours" placeholder="Hours" type="number" min="0" max="24">
     </mat-form-field>
-  </div>
-  <div class="column">
-    <mat-form-field appearance="fill">
-      <mat-label>Normal Hours per day</mat-label>
-      <input matInput formControlName="normalHoursPerDay" placeholder="Normal hours per day" type="number" min="0"
-        max="24">
+
+    <div class="date-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Start date</mat-label>
+        <input matInput [matDatepicker]="startPicker" formControlName="startDate"
+          (dateChange)="startDateChange($event.value)">
+        <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+        <mat-datepicker #startPicker></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>End date</mat-label>
+        <input matInput [matDatepicker]="endPicker" formControlName="endDate"
+          (dateChange)="endDateChange($event.value)">
+        <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+        <mat-datepicker #endPicker></mat-datepicker>
       </mat-form-field>
     </div>
-  </div>
 
-  <div class="row">
-    <div class="column">
-      <mat-form-field appearance="fill">
-        <mat-label>Comments</mat-label>
-        <textarea matInput formControlName="comments" placeholder="Enter your comments"></textarea>
-        <mat-hint>Any comments</mat-hint>
+    <div class="hours-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Hours per day</mat-label>
+        <input matInput formControlName="hours" type="number" min="0" max="24">
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Normal hours per day</mat-label>
+        <input matInput formControlName="normalHoursPerDay" type="number" min="0" max="24">
       </mat-form-field>
     </div>
 
-  </div>
-
-
-</form>
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Comments</mat-label>
+      <textarea matInput formControlName="comments" rows="4"
+        placeholder="Optional information about this request"></textarea>
+    </mat-form-field>
+  </form>
 </mat-dialog-content>
-<mat-dialog-actions>
-  <button mat-raised-button mat-dialog-close>Cancel</button>
-  <button mat-raised-button color="primary" (click)="onSubmit()"
-  [disabled]="!form.valid || !form.dirty || submitted">Ok</button>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" (click)="onSubmit()"
+    [disabled]="!form.valid || submitted">
+    Submit request
+  </button>
 </mat-dialog-actions>
