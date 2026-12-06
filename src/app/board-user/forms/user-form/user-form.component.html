@@ -177,7 +177,9 @@
             <mat-option [value]="manager.id">{{ manager.firstName }} {{ manager.lastName }}</mat-option>
             }
           </mat-select>
-          @if (!userFormControl['departmentId'].value) {
+          @if (managerIsOptional) {
+          <mat-hint>Optional for managers.</mat-hint>
+          } @else if (!userFormControl['departmentId'].value) {
           <mat-hint>Select a department to assign its manager.</mat-hint>
           } @else if (managersForSelectedDepartment.length === 0) {
           <mat-hint>No managers are assigned to this department.</mat-hint>
@@ -189,7 +191,7 @@
         @if (!editing) {
         <mat-form-field appearance="outline">
           <mat-label>Employee type</mat-label>
-          <mat-select [(value)]="employeeType">
+          <mat-select [(value)]="employeeType" (selectionChange)="employeeTypeChange($event.value)">
             @for (type of employeeTypes; track type) {
             <mat-option [value]="type">{{ type }}</mat-option>
             }

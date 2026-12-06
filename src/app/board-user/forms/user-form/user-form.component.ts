@@ -228,6 +228,23 @@ export class UserFormComponent implements OnInit, OnDestroy {
     }
   }
 
+  employeeTypeChange(employeeType: string): void {
+    this.employeeType = employeeType;
+    const managerControl = this.userForm.controls['managerId'];
+
+    if (employeeType === 'Manager') {
+      managerControl.clearValidators();
+    } else {
+      managerControl.setValidators(Validators.required);
+    }
+
+    managerControl.updateValueAndValidity();
+  }
+
+  get managerIsOptional(): boolean {
+    return !this.editing && this.employeeType === 'Manager';
+  }
+
   get managersForSelectedDepartment(): EmployeeListDto[] {
     const departmentId = this.userForm?.controls['departmentId']?.value;
     return departmentId

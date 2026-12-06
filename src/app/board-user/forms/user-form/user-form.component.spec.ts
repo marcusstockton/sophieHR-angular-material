@@ -87,6 +87,20 @@ describe('UserFormComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Select a department to assign its manager.');
   });
 
+  it('should make the manager optional when creating a manager, then require it for other employee types', () => {
+    component.employeeTypeChange('Manager');
+    fixture.detectChanges();
+
+    expect(component.managerIsOptional).toBeTrue();
+    expect(component.userForm.controls['managerId'].hasError('required')).toBeFalse();
+    expect(fixture.nativeElement.textContent).toContain('Optional for managers.');
+
+    component.employeeTypeChange('User');
+
+    expect(component.managerIsOptional).toBeFalse();
+    expect(component.userForm.controls['managerId'].hasError('required')).toBeTrue();
+  });
+
   it('should automatically select the manager assigned to the selected department', () => {
     component.managers = [
       { id: 'manager-1', departmentId: 'department-1' } as EmployeeListDto,
