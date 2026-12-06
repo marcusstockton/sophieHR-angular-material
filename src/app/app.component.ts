@@ -19,6 +19,7 @@ export class AppComponent {
   companyId?: string;
   showShell = false;
   drawerOpen = false;
+  isDarkMode = false;
   private hideShellRoutes = ['/login'];
 
   @ViewChild(MatSidenav) sidenav: MatSidenav;
@@ -29,6 +30,8 @@ export class AppComponent {
     private companyService: CompaniesClient,
   ) {
     this.drawerOpen = this.tokenStorageService.isLoggedIn;
+    this.isDarkMode = localStorage.getItem('theme') === 'dark';
+    this.applyTheme();
     this.updateLayoutVisibility(this.router.url);
 
     router.events.subscribe(Event => {
@@ -59,6 +62,17 @@ export class AppComponent {
   logout(): void {
     this.tokenStorageService.signOut();
     window.location.reload();
+  }
+
+  setDarkMode(isDarkMode: boolean): void {
+    this.isDarkMode = isDarkMode;
+    localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+    this.applyTheme();
+  }
+
+  private applyTheme(): void {
+    document.documentElement.classList.toggle('theme-dark', this.isDarkMode);
+    document.documentElement.classList.toggle('theme-light', !this.isDarkMode);
   }
 
   viewProfile() {

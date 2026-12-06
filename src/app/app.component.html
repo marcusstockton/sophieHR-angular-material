@@ -10,6 +10,10 @@
       </span>
       }
       <span class="example-spacer"></span>
+      <mat-slide-toggle class="theme-toggle" [checked]="isDarkMode"
+        (change)="setDarkMode($event.checked)" aria-label="Toggle dark mode">
+        Dark mode
+      </mat-slide-toggle>
       @if (role === 'Admin' || role === 'CompanyAdmin') {
       <button mat-icon-button class="example-icon" matTooltip="Company Config" aria-label="Company Config"
         (click)="companyConfig()">

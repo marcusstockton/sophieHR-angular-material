@@ -3,12 +3,129 @@
 @use '@angular/material' as mat;
 @include mat.core();
 
+$dark-material-text-colors: (
+	app-text-color: var(--app-text),
+	bottom-sheet-container-text-color: var(--app-text),
+	button-filled-label-text-color: var(--app-text),
+	button-filled-disabled-label-text-color: var(--app-text-subtle),
+	button-outlined-label-text-color: var(--app-text),
+	button-outlined-disabled-label-text-color: var(--app-text-subtle),
+	button-protected-label-text-color: var(--app-text),
+	button-protected-disabled-label-text-color: var(--app-text-subtle),
+	button-text-label-text-color: var(--app-text),
+	button-text-disabled-label-text-color: var(--app-text-subtle),
+	button-tonal-label-text-color: var(--app-text),
+	button-tonal-disabled-label-text-color: var(--app-text-subtle),
+	button-toggle-legacy-selected-state-text-color: var(--app-text),
+	button-toggle-legacy-text-color: var(--app-text),
+	button-toggle-selected-state-text-color: var(--app-text),
+	button-toggle-text-color: var(--app-text),
+	card-subtitle-text-color: var(--app-text-muted),
+	checkbox-label-text-color: var(--app-text),
+	chip-disabled-label-text-color: var(--app-text-muted),
+	chip-label-text-color: var(--app-text),
+	chip-selected-label-text-color: var(--app-text),
+	chip-with-icon-icon-color: var(--app-text-muted),
+	chip-with-trailing-icon-trailing-icon-color: var(--app-text-muted),
+	datepicker-calendar-body-label-text-color: var(--app-text-muted),
+	datepicker-calendar-container-text-color: var(--app-text),
+	datepicker-calendar-date-disabled-state-text-color: var(--app-text-subtle),
+	datepicker-calendar-date-text-color: var(--app-text),
+	datepicker-calendar-header-text-color: var(--app-text-muted),
+	datepicker-calendar-navigation-button-icon-color: var(--app-text-muted),
+	datepicker-calendar-period-button-icon-color: var(--app-text-muted),
+	datepicker-calendar-period-button-text-color: var(--app-text),
+	datepicker-range-input-separator-color: var(--app-text-muted),
+	datepicker-toggle-icon-color: var(--app-text-muted),
+	dialog-subhead-color: var(--app-text),
+	dialog-supporting-text-color: var(--app-text-muted),
+	expansion-container-text-color: var(--app-text),
+	expansion-header-text-color: var(--app-text),
+	form-field-filled-disabled-input-text-color: var(--app-text-subtle),
+	form-field-filled-disabled-label-text-color: var(--app-text-subtle),
+	form-field-filled-hover-label-text-color: var(--app-text),
+	form-field-filled-input-text-color: var(--app-text),
+	form-field-filled-label-text-color: var(--app-text-muted),
+	form-field-outlined-disabled-input-text-color: var(--app-text-subtle),
+	form-field-outlined-disabled-label-text-color: var(--app-text-subtle),
+	form-field-outlined-hover-label-text-color: var(--app-text),
+	form-field-outlined-input-text-color: var(--app-text),
+	form-field-outlined-label-text-color: var(--app-text-muted),
+	list-list-item-disabled-label-text-color: var(--app-text-subtle),
+	list-list-item-disabled-leading-icon-color: var(--app-text-subtle),
+	list-list-item-disabled-trailing-icon-color: var(--app-text-subtle),
+	list-list-item-focus-label-text-color: var(--app-text),
+	list-list-item-hover-label-text-color: var(--app-text),
+	list-list-item-hover-leading-icon-color: var(--app-text-muted),
+	list-list-item-hover-trailing-icon-color: var(--app-text-muted),
+	list-list-item-label-text-color: var(--app-text),
+	list-list-item-leading-icon-color: var(--app-text-muted),
+	list-list-item-selected-trailing-icon-color: var(--app-text-muted),
+	list-list-item-supporting-text-color: var(--app-text-muted),
+	list-list-item-trailing-icon-color: var(--app-text-muted),
+	list-list-item-trailing-supporting-text-color: var(--app-text-muted),
+	menu-item-icon-color: var(--app-text-muted),
+	menu-item-label-text-color: var(--app-text),
+	optgroup-label-text-color: var(--app-text),
+	option-label-text-color: var(--app-text),
+	paginator-container-text-color: var(--app-text),
+	paginator-enabled-icon-color: var(--app-text-muted),
+	radio-label-text-color: var(--app-text),
+	radio-unselected-icon-color: var(--app-text-muted),
+	select-disabled-trigger-text-color: var(--app-text-subtle),
+	select-enabled-trigger-text-color: var(--app-text),
+	select-placeholder-text-color: var(--app-text-muted),
+	sidenav-container-text-color: var(--app-text),
+	sidenav-content-background-color: var(--app-page-bg),
+	sidenav-content-text-color: var(--app-text),
+	slide-toggle-disabled-label-text-color: var(--app-text-subtle),
+	slide-toggle-label-text-color: var(--app-text),
+	stepper-header-label-text-color: var(--app-text-muted),
+	stepper-header-optional-label-text-color: var(--app-text-muted),
+	stepper-header-selected-state-label-text-color: var(--app-text),
+	tab-inactive-focus-label-text-color: var(--app-text-muted),
+	tab-inactive-hover-label-text-color: var(--app-text-muted),
+	tab-inactive-label-text-color: var(--app-text-muted),
+	tab-pagination-icon-color: var(--app-text-muted),
+	table-header-headline-color: var(--app-text),
+	table-background-color: var(--app-surface),
+	table-row-item-outline-color: var(--app-border-subtle),
+	table-row-item-label-text-color: var(--app-text),
+	toolbar-container-text-color: var(--app-text),
+	tree-node-text-color: var(--app-text),
+);
+
 // Import a prebuilt theme:
 // @import '@angular/material/prebuilt-themes/azure-blue.css';
 
 
 html {
 	color-scheme: light dark;
+	--app-page-bg: #f6f8fb;
+	--app-surface: #fff;
+	--app-surface-subtle: #f8fafc;
+	--app-surface-muted: #f0f4fa;
+	--app-surface-hover: #f3f6fb;
+	--app-heading: #182230;
+	--app-text: #344054;
+	--app-text-secondary: #475467;
+	--app-text-muted: #667085;
+	--app-text-subtle: #98a2b3;
+	--app-border: #e5eaf0;
+	--app-border-subtle: #edf0f4;
+	--app-border-strong: #d0d5dd;
+	--app-primary: #315eb8;
+	--app-primary-surface: #edf3ff;
+	--app-success: #27805a;
+	--app-success-surface: #eef8f3;
+	--app-warning: #a45b12;
+	--app-warning-surface: #fff5e9;
+	--app-error: #b42318;
+	--app-error-surface: #fff1f0;
+	--app-error-border: #fecdca;
+	--app-neutral-surface: #f2f4f7;
+	--app-neutral-hover: #e4e7ec;
+	--app-icon-foreground: #344054;
 	@include mat.theme((color: (primary: mat.$azure-palette,
 				tertiary: mat.$blue-palette,
 			),
@@ -23,6 +140,34 @@ html {
 	/* Define styles for dark theme */
 	&.theme-dark {
 		color-scheme: dark;
+		@each $token, $color in $dark-material-text-colors {
+			--mat-#{$token}: #{$color};
+		}
+		--app-page-bg: #10151d;
+		--app-surface: #1b2430;
+		--app-surface-subtle: #202b38;
+		--app-surface-muted: #263445;
+		--app-surface-hover: #2b394a;
+		--app-heading: #f2f4f7;
+		--app-text: #d0d5dd;
+		--app-text-secondary: #b4becb;
+		--app-text-muted: #aab4c0;
+		--app-text-subtle: #98a2b3;
+		--app-border: #344054;
+		--app-border-subtle: #2b3645;
+		--app-border-strong: #475467;
+		--app-primary: #9abfff;
+		--app-primary-surface: #1f3556;
+		--app-success: #7ad7a8;
+		--app-success-surface: #1b3a2d;
+		--app-warning: #f7c47e;
+		--app-warning-surface: #49341e;
+		--app-error: #ff908a;
+		--app-error-surface: #482322;
+		--app-error-border: #7a3835;
+		--app-neutral-surface: #2c3542;
+		--app-neutral-hover: #384455;
+		--app-icon-foreground: #d0d5dd;
 	}
 }
 
@@ -49,6 +194,8 @@ body {
 body {
 	display: flex;
 	flex-direction: column;
+	background: var(--app-page-bg);
+	color: var(--app-text);
 	// font-family: Roboto, "Helvetica Neue", sans-serif;
 }
 
@@ -122,6 +269,13 @@ mat-toolbar {
 	flex-direction: column;
 	height: 100%;
 	overflow: hidden;
+	--mat-sidenav-container-background-color: var(--app-surface);
+	--mat-sidenav-container-text-color: var(--app-text);
+}
+
+html.theme-dark .sidenav .mat-drawer-inner-container {
+	background-color: var(--app-surface);
+	color: var(--app-text);
 }
 
 .mat-sidenav-content {

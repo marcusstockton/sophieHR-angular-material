@@ -5,33 +5,33 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px 14px;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid var(--app-border-subtle);
 }
-.section-header h2 { margin: 0; color: #182230; font-size: 1.05rem; }
+.section-header h2 { margin: 0; color: var(--app-heading); font-size: 1.05rem; }
 .section-header .eyebrow { margin-bottom: 4px; }
 .section-header button { min-width: 0; border-radius: 9px; }
 .section-header button mat-icon { margin-right: 2px; }
 .leave-body { max-height: 380px; overflow-y: auto; }
 .leave-list { padding: 4px 20px 8px; }
-.leave-item { padding: 14px 0; border-bottom: 1px solid #f0f2f5; }
+.leave-item { padding: 14px 0; border-bottom: 1px solid var(--app-border-subtle); }
 .leave-item:last-child { border-bottom: 0; }
 .leave-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .leave-topline > div { display: flex; flex-direction: column; gap: 5px; }
-.leave-type { color: #667085; font-size: .72rem; font-weight: 700; text-transform: uppercase; }
-.leave-topline strong { color: #344054; font-size: .86rem; }
-.leave-item p { margin: 8px 0 0; color: #475467; font-size: .82rem; line-height: 1.45; }
+.leave-type { color: var(--app-text-muted); font-size: .72rem; font-weight: 700; text-transform: uppercase; }
+.leave-topline strong { color: var(--app-text); font-size: .86rem; }
+.leave-item p { margin: 8px 0 0; color: var(--app-text-secondary); font-size: .82rem; line-height: 1.45; }
 .status-badge {
   flex: 0 0 auto;
   padding: 5px 8px;
   border-radius: 999px;
-  background: #f2f4f7;
-  color: #475467;
+  background: var(--app-neutral-surface);
+  color: var(--app-text-secondary);
   font-size: .7rem;
   font-weight: 700;
 }
-.status-badge.approved { background: #eef8f3; color: #27805a; }
-.status-badge.pending { background: #fff5e9; color: #a45b12; }
-.status-badge.denied { background: #fff1f0; color: #b42318; }
+.status-badge.approved { background: var(--app-success-surface); color: var(--app-success); }
+.status-badge.pending { background: var(--app-warning-surface); color: var(--app-warning); }
+.status-badge.denied { background: var(--app-error-surface); color: var(--app-error); }
 .content-state {
   display: flex;
   min-height: 160px;
@@ -39,9 +39,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #667085;
+  color: var(--app-text-muted);
   text-align: center;
 }
-.content-state mat-icon { color: #98a2b3; }
-.content-state strong { color: #344054; }
+.content-state mat-icon { color: var(--app-text-subtle); }
+.content-state strong { color: var(--app-text); }
 .content-state span { font-size: .8rem; }

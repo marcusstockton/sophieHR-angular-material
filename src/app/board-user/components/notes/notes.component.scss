@@ -5,36 +5,36 @@
   justify-content: space-between;
   gap: 12px;
   padding: 18px 20px 14px;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid var(--app-border-subtle);
 }
-.section-header h2 { margin: 0; color: #182230; font-size: 1.05rem; }
+.section-header h2 { margin: 0; color: var(--app-heading); font-size: 1.05rem; }
 .section-header .eyebrow { margin-bottom: 4px; }
 .section-header button { min-width: 0; border-radius: 9px; }
 .section-header button mat-icon { margin-right: 2px; }
 .notes-body { max-height: 380px; overflow-y: auto; }
 .notes-list { padding: 4px 20px 8px; }
-.note-item { padding: 14px 0; border-bottom: 1px solid #f0f2f5; }
+.note-item { padding: 14px 0; border-bottom: 1px solid var(--app-border-subtle); }
 .note-item:last-child { border-bottom: 0; }
 .note-topline { display: flex; align-items: center; justify-content: space-between; }
 .note-type {
   padding: 4px 8px;
   border-radius: 999px;
-  background: #edf3ff;
-  color: #315eb8;
+  background: var(--app-primary-surface);
+  color: var(--app-primary);
   font-size: .7rem;
   font-weight: 700;
   text-transform: uppercase;
 }
-.note-topline button { width: 34px; height: 34px; color: #667085; }
-.note-item h3 { margin: 4px 0 6px; color: #344054; font-size: .92rem; }
+.note-topline button { width: 34px; height: 34px; color: var(--app-text-muted); }
+.note-item h3 { margin: 4px 0 6px; color: var(--app-text); font-size: .92rem; }
 .note-content {
   margin: 0 0 8px;
-  color: #475467;
+  color: var(--app-text-secondary);
   font-size: .84rem;
   line-height: 1.5;
   white-space: pre-wrap;
 }
-.note-item time { color: #98a2b3; font-size: .72rem; }
+.note-item time { color: var(--app-text-subtle); font-size: .72rem; }
 .content-state {
   display: flex;
   min-height: 160px;
@@ -42,9 +42,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #667085;
+  color: var(--app-text-muted);
   text-align: center;
 }
-.content-state mat-icon { color: #98a2b3; }
-.content-state strong { color: #344054; }
+.content-state mat-icon { color: var(--app-text-subtle); }
+.content-state strong { color: var(--app-text); }
 .content-state span { font-size: .8rem; }

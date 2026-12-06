@@ -4,19 +4,19 @@
   align-items: flex-start;
   justify-content: space-between;
   padding: 20px 24px 14px;
-  border-bottom: 1px solid #edf0f4;
+  border-bottom: 1px solid var(--app-border-subtle);
 }
-.dialog-header h2 { margin: 0; color: #182230; font-size: 1.2rem; }
+.dialog-header h2 { margin: 0; color: var(--app-heading); font-size: 1.2rem; }
 .dialog-close-button {
   position: relative;
   flex: 0 0 40px;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #f2f4f7;
-  color: #344054;
+  background: var(--app-neutral-surface);
+  color: var(--app-text);
   padding: 0;
-  --mat-icon-button-icon-color: #344054;
+  --mat-icon-button-icon-color: var(--app-text);
 }
 .close-glyph,
 .close-glyph::before,
@@ -29,16 +29,16 @@
   width: 16px;
   height: 2px;
   border-radius: 1px;
-  background: #344054;
+  background: var(--app-icon-foreground);
   content: '';
 }
 .close-glyph::before { transform: translate(-50%, -50%) rotate(45deg); }
 .close-glyph::after { transform: translate(-50%, -50%) rotate(-45deg); }
-.dialog-close-button:hover { background: #e4e7ec; }
-.dialog-close-button:focus-visible { outline: 2px solid #315eb8; outline-offset: 2px; }
+.dialog-close-button:hover { background: var(--app-neutral-hover); }
+.dialog-close-button:focus-visible { outline: 2px solid var(--app-primary); outline-offset: 2px; }
 .eyebrow {
   margin: 0 0 5px;
-  color: #667085;
+  color: var(--app-text-muted);
   font-size: .72rem;
   font-weight: 700;
   letter-spacing: .09em;
@@ -51,7 +51,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.dialog-actions { gap: 8px; padding: 12px 24px 18px; border-top: 1px solid #edf0f4; }
+.dialog-actions { gap: 8px; padding: 12px 24px 18px; border-top: 1px solid var(--app-border-subtle); }
 @media (max-width: 600px) {
   .date-grid, .hours-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }

@@ -43,4 +43,21 @@ describe('DepartmentsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should show a clear empty state when no departments exist', () => {
+    expect(fixture.nativeElement.textContent).toContain('No departments yet');
+    expect(fixture.nativeElement.querySelector('.empty-state')).not.toBeNull();
+  });
+
+  it('should render a card for each department and show the total count', () => {
+    component.departments.set([
+      { id: '1', name: 'Human Resources' },
+      { id: '2', name: 'Sales' },
+    ]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('.department-card').length).toBe(2);
+    expect(fixture.nativeElement.textContent).toContain('2 departments');
+    expect(fixture.nativeElement.textContent).toContain('Human Resources');
+  });
 });

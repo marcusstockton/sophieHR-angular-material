@@ -1,33 +1,53 @@
-<div class="departments-component">
-
-    <h2>Departments</h2>
-    <p>List of departments in the company:</p>
-
-    <div class="flex-row">
-        <button mat-flat-button color="primary" (click)="openAddDepartmentDialog()">
-            <mat-icon>add</mat-icon>
-            Add Department
-        </button>
+<main class="departments-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Organization</p>
+      <h1>Departments</h1>
+      <p class="page-subtitle">Organize your people and keep company teams in one place.</p>
     </div>
-    @if(departments().length === 0) {
-    <mat-card>
-        <mat-card-content>
-            <p>No departments found.</p>
-        </mat-card-content>
-    </mat-card>
-    }
+    <button mat-flat-button color="primary" class="add-department-button" (click)="openAddDepartmentDialog()">
+      <mat-icon aria-hidden="true">add</mat-icon>
+      Add department
+    </button>
+  </header>
 
+  <section class="department-list" aria-labelledby="department-list-title">
+    <div class="list-heading">
+      <div>
+        <h2 id="department-list-title">Company departments</h2>
+        <p>Departments available in your company.</p>
+      </div>
+      <span class="department-count">
+        {{ departments().length }} {{ departments().length === 1 ? 'department' : 'departments' }}
+      </span>
+    </div>
 
-    <div class="row">
-        <div class="col-md-12">
-            <mat-card>
-                <mat-card-content>
-                    @for(dept of departments(); track $index){
-                    <p>{{dept.name}}</p>
-                    }
-                </mat-card-content>
-            </mat-card>
+    @if (departments().length === 0) {
+    <div class="empty-state">
+      <span class="empty-icon">
+        <mat-icon aria-hidden="true">domain_add</mat-icon>
+      </span>
+      <h3>No departments yet</h3>
+      <p>Create a department to start organizing your company.</p>
+      <button mat-stroked-button color="primary" (click)="openAddDepartmentDialog()">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Create first department
+      </button>
+    </div>
+    } @else {
+    <div class="department-grid">
+      @for (dept of departments(); track $index) {
+      <article class="department-card">
+        <span class="department-icon">
+          <mat-icon aria-hidden="true">groups</mat-icon>
+        </span>
+        <div class="department-info">
+          <h3>{{ dept.name || 'Unnamed department' }}</h3>
+          <p>Company department</p>
         </div>
+      </article>
+      }
     </div>
-
-</div>
+    }
+  </section>
+</main>

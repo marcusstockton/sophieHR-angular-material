@@ -1,8 +1,8 @@
 :host {
   display: block;
   min-width: 0;
-  color: #1d2939;
-  background: #f6f8fb;
+  color: var(--app-heading);
+  background: var(--app-page-bg);
 }
 
 .company-page {
@@ -27,7 +27,7 @@
 }
 
 .page-heading h1 {
-  color: #182230;
+  color: var(--app-heading);
   font-size: clamp(1.7rem, 3vw, 2.1rem);
   font-weight: 650;
   letter-spacing: -0.035em;
@@ -35,7 +35,7 @@
 
 .eyebrow {
   margin: 0 0 6px;
-  color: #667085;
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.09em;
@@ -64,9 +64,9 @@
   gap: 22px;
   padding: 26px 30px;
   overflow: hidden;
-  border: 1px solid #e4eaf2;
+  border: 1px solid var(--app-border);
   border-radius: 18px;
-  background: linear-gradient(115deg, #fff 0%, #f5f8ff 100%);
+  background: linear-gradient(115deg, var(--app-surface) 0%, var(--app-surface-hover) 100%);
   box-shadow: 0 8px 24px rgb(16 24 40 / 5%);
 }
 
@@ -76,10 +76,10 @@
   height: 88px;
   place-items: center;
   overflow: hidden;
-  border: 1px solid #e8edf4;
+  border: 1px solid var(--app-border);
   border-radius: 16px;
-  background: #fff;
-  color: #667085;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
 }
 
 .company-logo img {
@@ -97,7 +97,7 @@
 }
 
 .company-heading h2 {
-  color: #182230;
+  color: var(--app-heading);
   font-size: clamp(1.35rem, 2.5vw, 1.8rem);
   font-weight: 650;
   letter-spacing: -0.025em;
@@ -106,7 +106,7 @@
 
 .company-subtitle {
   margin: 8px 0 0;
-  color: #667085;
+  color: var(--app-text-muted);
   font-size: 0.95rem;
 }
 
@@ -117,9 +117,9 @@
   column-gap: 12px;
   min-width: 160px;
   padding: 14px 18px;
-  border: 1px solid #e3e9f2;
+  border: 1px solid var(--app-border);
   border-radius: 14px;
-  background: rgb(255 255 255 / 82%);
+  background: color-mix(in srgb, var(--app-surface) 82%, transparent);
 }
 
 .summary-icon {
@@ -129,17 +129,17 @@
   height: 42px;
   place-items: center;
   border-radius: 12px;
-  background: #edf3ff;
-  color: #315eb8;
+  background: var(--app-primary-surface);
+  color: var(--app-primary);
 }
 
 .summary-label {
-  color: #667085;
+  color: var(--app-text-muted);
   font-size: 0.8rem;
 }
 
 .employee-summary strong {
-  color: #182230;
+  color: var(--app-heading);
   font-size: 1.35rem;
   line-height: 1.2;
 }
@@ -155,9 +155,9 @@
 .info-card {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #e5eaf0;
+  border: 1px solid var(--app-border);
   border-radius: 16px;
-  background: #fff;
+  background: var(--app-surface);
   box-shadow: 0 4px 16px rgb(16 24 40 / 4%);
 }
 
@@ -180,25 +180,25 @@
   height: 42px;
   place-items: center;
   border-radius: 12px;
-  background: #f0f4fa;
-  color: #475467;
+  background: var(--app-surface-muted);
+  color: var(--app-text-secondary);
 }
 
 .card-heading h2 {
-  color: #182230;
+  color: var(--app-heading);
   font-size: 1.05rem;
   font-weight: 650;
 }
 
 .card-heading p {
   margin: 4px 0 0;
-  color: #667085;
+  color: var(--app-text-muted);
   font-size: 0.85rem;
 }
 
 .address-details {
   margin: 26px 0 30px 55px;
-  color: #344054;
+  color: var(--app-text);
   font-size: 0.98rem;
   line-height: 1.55;
 }
@@ -209,13 +209,13 @@
 
 .address-details .postcode {
   margin-top: 10px;
-  color: #182230;
+  color: var(--app-heading);
   font-weight: 650;
   letter-spacing: 0.035em;
 }
 
 .address-details .empty-address {
-  color: #667085;
+  color: var(--app-text-muted);
   font-style: italic;
 }
 
@@ -225,7 +225,7 @@
   gap: 14px;
   margin-top: auto;
   padding-top: 18px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid var(--app-border-subtle);
 }
 
 .profile-dates div {
@@ -235,12 +235,12 @@
 }
 
 .profile-dates span {
-  color: #667085;
+  color: var(--app-text-muted);
   font-size: 0.78rem;
 }
 
 .profile-dates strong {
-  color: #344054;
+  color: var(--app-text);
   font-size: 0.88rem;
   font-weight: 600;
 }
@@ -253,9 +253,9 @@
   min-height: 300px;
   margin-top: 20px;
   overflow: hidden;
-  border: 1px solid #e5eaf0;
+  border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: #f4f6f8;
+  background: var(--app-surface-subtle);
 }
 
 .map-frame app-map {
@@ -272,20 +272,20 @@
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
-  color: #667085;
+  color: var(--app-text-muted);
   text-align: center;
 }
 
 .map-empty mat-icon {
   width: 34px;
   height: 34px;
-  color: #98a2b3;
+  color: var(--app-text-subtle);
   font-size: 34px;
 }
 
 .map-empty p {
   margin: 12px 0 5px;
-  color: #344054;
+  color: var(--app-text);
   font-weight: 600;
 }
 
